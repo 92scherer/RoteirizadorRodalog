@@ -1513,6 +1513,534 @@
       transform: translateX(-50%) translateY(0);
     }
 
+  
+
+    /* ============================================================
+       TEMA CLARO RODALOG — BRANCO, PRETO E LARANJA
+       Camada exclusivamente visual: mantém funcionalidades e lógica.
+       ============================================================ */
+    :root {
+      --bg-void: #FFFFFF;
+      --bg-deep: #F8F8F8;
+      --bg-carbon: #F1F1F1;
+      --bg-elevated: #FFFFFF;
+
+      --orange-main: #F07818;
+      --orange-bright: #D96512;
+      --orange-deep: #B94F0B;
+      --orange-glow: rgba(240, 120, 24, 0.10);
+
+      /* Mantém compatibilidade com os estilos originais, convertendo o teal em laranja. */
+      --teal-main: #F07818;
+      --teal-bright: #D96512;
+      --teal-deep: #B94F0B;
+      --border-teal: rgba(240, 120, 24, 0.35);
+      --teal-glow: rgba(240, 120, 24, 0.08);
+
+      --glass-surface: #FFFFFF;
+      --glass-elevated: #FFFFFF;
+      --glass-input: #FFFFFF;
+
+      --border-subtle: #E5E5E5;
+      --border-medium: #D0D0D0;
+      --border-orange: rgba(240, 120, 24, 0.42);
+      --border-strong: #F07818;
+
+      --text-main: #171717;
+      --text-soft: #666666;
+
+      --success: #16834B;
+      --danger: #C93645;
+    }
+
+    /* Remove brilhos, neon, vidro e fundos escuros decorativos. */
+    *,
+    *::before,
+    *::after {
+      text-shadow: none !important;
+      box-shadow: none !important;
+    }
+
+    body {
+      background: #FFFFFF !important;
+      background-image: none !important;
+      color: #171717 !important;
+    }
+
+    .ambient-glow {
+      display: none !important;
+    }
+
+    #splash-screen {
+      background: #FFFFFF !important;
+    }
+
+    #splash-screen img,
+    .main-logo {
+      filter: none !important;
+      animation: none !important;
+    }
+
+    .splash-loader {
+      background: #EEEEEE !important;
+      border: 1px solid #E2E2E2 !important;
+    }
+
+    .splash-loader::after {
+      background: #F07818 !important;
+      box-shadow: none !important;
+    }
+
+    .system-title {
+      color: #171717 !important;
+    }
+
+    .system-title span.accent {
+      background: none !important;
+      color: #F07818 !important;
+      -webkit-text-fill-color: #F07818 !important;
+      filter: none !important;
+    }
+
+    .system-subtitle,
+    footer.signature-footer,
+    .vehicle-info span.vehicle-sub,
+    .driver-toggle-text span.sub-info,
+    .kpi-label,
+    .manual-edit-hint {
+      color: #666666 !important;
+    }
+
+    .unit-badge-bar {
+      background: #FFFFFF !important;
+      color: #171717 !important;
+      border: 1px solid #F07818 !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
+    .unit-dot {
+      background: #F07818 !important;
+      box-shadow: none !important;
+      animation: none !important;
+    }
+
+    .btn-change-unit,
+    .btn-hero-roteirizar,
+    .btn-save {
+      background: #F07818 !important;
+      color: #171717 !important;
+      border: 1px solid #F07818 !important;
+    }
+
+    .btn-change-unit:hover,
+    .btn-hero-roteirizar:hover,
+    .btn-save:hover {
+      background: #E66C10 !important;
+      color: #111111 !important;
+      filter: none !important;
+      transform: translateY(-1px);
+    }
+
+    .panel {
+      background: #FFFFFF !important;
+      border: 1px solid #E2E2E2 !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
+    .panel::before {
+      background: #F07818 !important;
+      height: 2px !important;
+    }
+
+    .panel-header {
+      border-bottom: 1px solid #E8E8E8 !important;
+    }
+
+    .panel-title,
+    .step-title,
+    .vehicle-info strong,
+    .driver-toggle-text b,
+    .kpi-value {
+      color: #171717 !important;
+    }
+
+    .panel-title-icon,
+    .unit-card-icon {
+      background: #FFF2E7 !important;
+      border: 1px solid #F2B27A !important;
+      color: #D96512 !important;
+    }
+
+    .tolerance-pill,
+    .ranking-toggle-pill {
+      background: #FFF2E7 !important;
+      border: 1px solid #F2B27A !important;
+      color: #8E430D !important;
+      box-shadow: none !important;
+    }
+
+    .ranking-toggle-pill.inactive {
+      background: #F5F5F5 !important;
+      border-color: #E2E2E2 !important;
+      color: #777777 !important;
+    }
+
+    .ranking-toggle-pill input {
+      accent-color: #F07818 !important;
+    }
+
+    .rank-badge {
+      background: #F07818 !important;
+      color: #171717 !important;
+      border: 1px solid #E66C10 !important;
+    }
+
+    .fila-geral-badge {
+      background: #F4F4F4 !important;
+      color: #555555 !important;
+      border: 1px solid #DDDDDD !important;
+    }
+
+    .btn-rank-step {
+      background: #FFFFFF !important;
+      border: 1px solid #D5D5D5 !important;
+      color: #171717 !important;
+    }
+
+    .btn-rank-step:hover:not(:disabled) {
+      background: #F07818 !important;
+      border-color: #F07818 !important;
+      color: #171717 !important;
+    }
+
+    .unit-card {
+      background: #FFFFFF !important;
+      border: 1px solid #DEDEDE !important;
+      color: #171717 !important;
+    }
+
+    .unit-card::after {
+      display: none !important;
+    }
+
+    .unit-card:hover,
+    .unit-card:active {
+      background: #FFF7F0 !important;
+      color: #171717 !important;
+      border-color: #F07818 !important;
+      transform: translateY(-2px);
+    }
+
+    .unit-card:hover .unit-card-icon {
+      background: #F07818 !important;
+      border-color: #F07818 !important;
+      color: #171717 !important;
+      transform: scale(1.03);
+    }
+
+    .btn-secondary-nav {
+      background: #FFFFFF !important;
+      border: 1px solid #D8D8D8 !important;
+      color: #171717 !important;
+      backdrop-filter: none !important;
+    }
+
+    .btn-secondary-nav:hover,
+    .btn-secondary-nav.active {
+      background: #FFF2E7 !important;
+      border-color: #F07818 !important;
+      color: #8E430D !important;
+    }
+
+    .step-card {
+      background: #FAFAFA !important;
+      border: 1px solid #E5E5E5 !important;
+    }
+
+    .step-number {
+      background: #F07818 !important;
+      color: #171717 !important;
+      box-shadow: none !important;
+    }
+
+    .availability-summary {
+      background: #F5F5F5 !important;
+      border: 1px solid #E0E0E0 !important;
+      color: #333333 !important;
+    }
+
+    .btn-reset-drivers {
+      background: #FFF2E7 !important;
+      border: 1px solid #F2B27A !important;
+      color: #9A4A0E !important;
+    }
+
+    .btn-reset-drivers:hover {
+      background: #F07818 !important;
+      color: #171717 !important;
+    }
+
+    .mini-filter-wrap input,
+    .search-box input,
+    .form-group input,
+    .form-group select,
+    .manual-driver-select {
+      background: #FFFFFF !important;
+      color: #171717 !important;
+      border: 1px solid #D7D7D7 !important;
+    }
+
+    .mini-filter-wrap input::placeholder,
+    .search-box input::placeholder,
+    .form-group input::placeholder {
+      color: #888888 !important;
+    }
+
+    .mini-filter-wrap input:focus,
+    .search-box input:focus,
+    .form-group input:focus,
+    .form-group select:focus,
+    .manual-driver-select:focus,
+    .manual-driver-select:hover {
+      border-color: #F07818 !important;
+      box-shadow: 0 0 0 2px rgba(240, 120, 24, 0.12) !important;
+      outline: none !important;
+    }
+
+    .mini-filter-wrap svg,
+    .search-box svg {
+      color: #D96512 !important;
+    }
+
+    .availability-grid::-webkit-scrollbar-thumb {
+      background: #E9A46C !important;
+    }
+
+    .driver-toggle {
+      background: #FFFFFF !important;
+      border: 1px solid #E0E0E0 !important;
+    }
+
+    .driver-toggle.is-top10 {
+      background: #FFF7F0 !important;
+      border-color: #F0A66A !important;
+    }
+
+    .driver-toggle:hover {
+      background: #FFF9F4 !important;
+      border-color: #F07818 !important;
+    }
+
+    .driver-toggle.unavailable {
+      background: #FFF1F1 !important;
+      border-color: #E7A6AA !important;
+    }
+
+    .status-pill.ok,
+    .tag-ok {
+      background: #EAF6EF !important;
+      color: #176B40 !important;
+      border: 1px solid #A9D7BC !important;
+    }
+
+    .status-pill.off,
+    .tag-pend {
+      background: #FFF0F0 !important;
+      color: #A52B38 !important;
+      border: 1px solid #E8B4B8 !important;
+    }
+
+    .upload-zone {
+      background: #FFFAF6 !important;
+      border: 2px dashed #E9A46C !important;
+    }
+
+    .upload-zone:hover,
+    .upload-zone.dragover {
+      background: #FFF3E8 !important;
+      border-color: #F07818 !important;
+      transform: translateY(-1px);
+    }
+
+    .upload-icon-circle {
+      background: #F07818 !important;
+      color: #171717 !important;
+    }
+
+    .loaded-file-pill {
+      background: #EAF6EF !important;
+      border: 1px solid #A9D7BC !important;
+      color: #176B40 !important;
+    }
+
+    .kpi-card {
+      background: #FFFFFF !important;
+      border: 1px solid #E2E2E2 !important;
+    }
+
+    #routing-kpis .kpi-card:nth-child(1),
+    #routing-kpis .kpi-card:nth-child(3),
+    #routing-kpis .kpi-card:nth-child(5) {
+      border-left-color: #F07818 !important;
+    }
+
+    #routing-kpis .kpi-card:nth-child(2) {
+      border-left-color: #16834B !important;
+    }
+
+    #routing-kpis .kpi-card:nth-child(4) {
+      border-left-color: #C93645 !important;
+    }
+
+    .alert-box {
+      backdrop-filter: none !important;
+    }
+
+    .alert-warning,
+    .tag-tol {
+      background: #FFF3E8 !important;
+      border: 1px solid #F0B27D !important;
+      color: #8E430D !important;
+    }
+
+    .alert-success {
+      background: #EFF8F2 !important;
+      border: 1px solid #B6DCC4 !important;
+      color: #185B38 !important;
+    }
+
+    .alert-danger {
+      background: #FFF1F1 !important;
+      border: 1px solid #E8B4B8 !important;
+      color: #8F2631 !important;
+    }
+
+    .table-responsive {
+      background: #FFFFFF !important;
+      border: 1px solid #E0E0E0 !important;
+    }
+
+    table {
+      color: #171717 !important;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid #EAEAEA !important;
+    }
+
+    th {
+      background: #F5F5F5 !important;
+      color: #8E430D !important;
+    }
+
+    tbody tr:hover {
+      background: #FFF7F0 !important;
+    }
+
+    .manual-driver-select option,
+    .form-group select option {
+      background: #FFFFFF !important;
+      color: #171717 !important;
+    }
+
+    .manual-driver-select.unassigned {
+      background: #FFF1F1 !important;
+      border-color: #D98289 !important;
+    }
+
+    .form-group label {
+      color: #333333 !important;
+    }
+
+    .form-group select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23D96512' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+    }
+
+    .btn-delete,
+    .btn-mini-del {
+      background: #FFF0F0 !important;
+      color: #A52B38 !important;
+      border: 1px solid #E8B4B8 !important;
+    }
+
+    .btn-delete:hover,
+    .btn-mini-del:hover {
+      background: #FCE1E2 !important;
+      color: #8F2631 !important;
+    }
+
+    .btn-cancel,
+    .btn-mini-edit {
+      background: #FFFFFF !important;
+      color: #222222 !important;
+      border: 1px solid #D6D6D6 !important;
+    }
+
+    .btn-cancel:hover,
+    .btn-mini-edit:hover {
+      background: #FFF4EA !important;
+      border-color: #F07818 !important;
+      color: #8E430D !important;
+      transform: translateY(-1px);
+    }
+
+    .vehicle-item {
+      background: #FFFFFF !important;
+      border: 1px solid #E2E2E2 !important;
+    }
+
+    .vehicle-item.is-top10 {
+      background: #FFF7F0 !important;
+      border-color: #F0B27D !important;
+    }
+
+    .vehicle-item:hover {
+      background: #FFFAF6 !important;
+      border-color: #F07818 !important;
+    }
+
+    .plate-badge {
+      background: #FFFFFF !important;
+      color: #171717 !important;
+      border: 1px solid #BDBDBD !important;
+    }
+
+    footer.signature-footer a {
+      color: #171717 !important;
+      border-bottom-color: #F07818 !important;
+    }
+
+    footer.signature-footer a:hover {
+      color: #D96512 !important;
+    }
+
+    #toast {
+      background: #FFFFFF !important;
+      color: #171717 !important;
+      border: 1px solid #F07818 !important;
+      backdrop-filter: none !important;
+    }
+
+    /* Textos brancos e cores inline herdados do tema escuro. */
+    [style*="color: #FFFFFF"],
+    [style*="color:#FFFFFF"],
+    [style*="color: #ffffff"],
+    [style*="color:#ffffff"] {
+      color: #171717 !important;
+    }
+
+    #routing-kpis [style*="color"] {
+      color: #171717 !important;
+    }
+
+    /* Ícones acompanham a cor do componente, sem efeitos luminosos. */
+    svg {
+      filter: none !important;
+    }
+
   </style>
 </head>
 <body>
