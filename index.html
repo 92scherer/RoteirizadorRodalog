@@ -24,8 +24,8 @@
       --orange-bright: #FF8C2E;
       --orange-deep: #D95300;
       --orange-glow: rgba(255, 107, 0, 0.35);
-      --glass-surface: rgba(8, 8, 11, 0.84);
-      --glass-elevated: rgba(13, 13, 18, 0.92);
+      --glass-surface: rgba(8, 8, 11, 0.86);
+      --glass-elevated: rgba(13, 13, 18, 0.94);
       --glass-input: #030305;
       --border-subtle: rgba(255, 255, 255, 0.09);
       --border-medium: rgba(255, 255, 255, 0.16);
@@ -74,7 +74,7 @@
       position: fixed;
       inset: 0;
       background:
-        radial-gradient(circle at 50% 45%, rgba(255, 107, 0, 0.22) 0%, rgba(255, 107, 0, 0.04) 42%, transparent 70%),
+        radial-gradient(circle at 50% 45%, rgba(255, 107, 0, 0.24) 0%, rgba(255, 107, 0, 0.05) 42%, transparent 70%),
         #000000;
       display: flex;
       flex-direction: column;
@@ -83,12 +83,13 @@
       gap: 26px;
       z-index: 9999;
       padding: 16px;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
+      transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.5s ease, transform 0.5s ease;
     }
 
     #splash-screen.hidden {
       opacity: 0;
       visibility: hidden;
+      transform: scale(1.04);
       pointer-events: none;
     }
 
@@ -102,7 +103,7 @@
     }
 
     .splash-loader {
-      width: 210px;
+      width: 220px;
       height: 4px;
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(255, 107, 0, 0.35);
@@ -124,12 +125,114 @@
 
     @keyframes pulseLogo {
       0%, 100% { transform: scale(1); filter: drop-shadow(0 0 28px rgba(255, 107, 0, 0.28)); }
-      50% { transform: scale(1.03); filter: drop-shadow(0 0 44px rgba(255, 107, 0, 0.48)); }
+      50% { transform: scale(1.03); filter: drop-shadow(0 0 44px rgba(255, 107, 0, 0.50)); }
     }
 
     @keyframes loadingBar {
       0% { transform: translateX(-110%); }
       100% { transform: translateX(230%); }
+    }
+
+    /* OVERLAY DE PROCESSAMENTO FUTURISTA AO ROTEIRIZAR */
+    #routing-processing-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      z-index: 9500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    #routing-processing-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .hud-process-box {
+      width: 100%;
+      max-width: 420px;
+      background: linear-gradient(180deg, rgba(16, 16, 22, 0.96) 0%, rgba(5, 5, 8, 0.98) 100%);
+      border: 1px solid var(--orange-main);
+      border-radius: var(--radius-xl);
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.95), 0 0 36px rgba(255, 107, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hud-radar-ring {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 107, 0, 0.22);
+      border-top-color: var(--orange-main);
+      border-right-color: var(--orange-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--orange-bright);
+      box-shadow: 0 0 24px rgba(255, 107, 0, 0.35);
+      animation: spinRadar 0.85s linear infinite;
+    }
+
+    .hud-radar-icon {
+      position: absolute;
+      color: var(--orange-bright);
+      animation: pulseCore 1.1s ease-in-out infinite;
+    }
+
+    @keyframes spinRadar {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes pulseCore {
+      0%, 100% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+
+    .hud-process-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #FFFFFF;
+    }
+
+    .hud-process-sub {
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      font-weight: 600;
+    }
+
+    .hud-progress-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 107, 0, 0.28);
+    }
+
+    .hud-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--orange-main), var(--orange-bright));
+      box-shadow: 0 0 14px var(--orange-main);
+      border-radius: 999px;
+      transition: width 0.22s ease-out;
     }
 
     /* CONTAINER PRINCIPAL */
@@ -163,6 +266,7 @@
       margin-top: -6px;
       margin-bottom: -36px;
       filter: drop-shadow(0 18px 38px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 26px rgba(255, 107, 0, 0.14));
+      transition: transform 0.35s ease, filter 0.35s ease;
     }
 
     .title-group {
@@ -213,6 +317,12 @@
       letter-spacing: 0.5px;
       color: #FFFFFF;
       box-shadow: 0 10px 32px rgba(0, 0, 0, 0.9), 0 0 20px rgba(255, 107, 0, 0.16);
+      animation: badgeDropIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes badgeDropIn {
+      from { opacity: 0; transform: translateY(-10px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .unit-dot {
@@ -240,12 +350,40 @@
       cursor: pointer;
       text-transform: uppercase;
       letter-spacing: 0.7px;
-      transition: all 0.2s ease;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .btn-change-unit:hover {
-      transform: scale(1.04);
+      transform: scale(1.05);
       box-shadow: 0 0 18px rgba(255, 107, 0, 0.65);
+    }
+
+    .btn-change-unit:active {
+      transform: scale(0.96);
+    }
+
+    /* ANIMAÇÕES DE TRANSIÇÃO ENTRE TELAS E PAINÉIS */
+    @keyframes panelEnterHUD {
+      0% {
+        opacity: 0;
+        transform: translateY(16px) scale(0.988);
+        filter: blur(4px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    @keyframes topBeamSweep {
+      0% { left: 10%; right: 85%; opacity: 0.2; }
+      50% { left: 20%; right: 20%; opacity: 1; }
+      100% { left: 28px; right: 28px; opacity: 0.65; }
+    }
+
+    .view-animate-in {
+      animation: panelEnterHUD 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
     /* PAINÉIS BLACK HUD GLASSMORPHISM */
@@ -271,8 +409,9 @@
       left: 28px;
       right: 28px;
       height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(255, 107, 0, 0.55), transparent);
+      background: linear-gradient(90deg, transparent, rgba(255, 107, 0, 0.65), transparent);
       pointer-events: none;
+      animation: topBeamSweep 0.7s ease-out both;
     }
 
     .panel-header {
@@ -347,6 +486,11 @@
       user-select: none;
       transition: all 0.2s ease;
       box-shadow: 0 0 16px rgba(255, 107, 0, 0.18);
+    }
+
+    .ranking-toggle-pill:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 22px rgba(255, 107, 0, 0.30);
     }
 
     .ranking-toggle-pill.inactive {
@@ -434,6 +578,7 @@
       background: var(--orange-main);
       border-color: var(--orange-main);
       color: #000000;
+      transform: scale(1.06);
       box-shadow: 0 0 12px rgba(255, 107, 0, 0.45);
     }
 
@@ -442,7 +587,7 @@
       cursor: not-allowed;
     }
 
-    /* GRADE DE UNIDADES FUTURISTA */
+    /* GRADE DE UNIDADES FUTURISTA COM ENTRADA EM CASCATA */
     .units-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -454,6 +599,17 @@
       .units-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 16px;
+      }
+    }
+
+    @keyframes cardCascadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
       }
     }
 
@@ -478,24 +634,57 @@
       transition: all 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
       overflow: hidden;
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      animation: cardCascadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+
+    .unit-card:nth-child(1) { animation-delay: 0.03s; }
+    .unit-card:nth-child(2) { animation-delay: 0.07s; }
+    .unit-card:nth-child(3) { animation-delay: 0.11s; }
+    .unit-card:nth-child(4) { animation-delay: 0.15s; }
+    .unit-card:nth-child(5) { animation-delay: 0.19s; }
+    .unit-card:nth-child(6) { animation-delay: 0.23s; }
+    .unit-card:nth-child(7) { animation-delay: 0.27s; }
+
+    /* Cantoneira HUD sutil no hover do card de unidade */
+    .unit-card::before {
+      content: "";
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 10px;
+      height: 10px;
+      border-top: 2px solid var(--orange-main);
+      border-right: 2px solid var(--orange-main);
+      opacity: 0;
+      transform: translate(-4px, 4px);
+      transition: all 0.22s ease;
     }
 
     .unit-card::after {
       content: "";
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at 50% 0%, rgba(255, 107, 0, 0.22), transparent 70%);
+      background: radial-gradient(circle at 50% 0%, rgba(255, 107, 0, 0.24), transparent 70%);
       opacity: 0;
       transition: opacity 0.24s ease;
       pointer-events: none;
     }
 
-    .unit-card:hover, .unit-card:active {
+    .unit-card:hover {
       background: #0D0D12;
       color: #FFFFFF;
       border-color: var(--orange-main);
       transform: translateY(-4px);
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.95), 0 0 26px rgba(255, 107, 0, 0.28);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.95), 0 0 28px rgba(255, 107, 0, 0.30);
+    }
+
+    .unit-card:active {
+      transform: translateY(-1px) scale(0.98);
+    }
+
+    .unit-card:hover::before {
+      opacity: 1;
+      transform: translate(0, 0);
     }
 
     .unit-card:hover::after {
@@ -514,7 +703,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.24s ease;
+      transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .unit-card span:last-child {
@@ -526,8 +715,8 @@
       background: var(--orange-main);
       border-color: var(--orange-bright);
       color: #000000;
-      transform: scale(1.08);
-      box-shadow: 0 0 18px rgba(255, 107, 0, 0.55);
+      transform: scale(1.1) rotate(-3deg);
+      box-shadow: 0 0 18px rgba(255, 107, 0, 0.60);
     }
 
     /* NAVEGAÇÃO PRINCIPAL DA UNIDADE */
@@ -553,6 +742,8 @@
 
     .btn-hero-roteirizar,
     .btn-secondary-nav {
+      position: relative;
+      overflow: hidden;
       height: 54px;
       padding: 0 18px;
       border-radius: var(--radius-lg);
@@ -566,7 +757,7 @@
       justify-content: center;
       gap: 9px;
       white-space: nowrap;
-      transition: all 0.2s ease;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .btn-hero-roteirizar {
@@ -577,10 +768,33 @@
       box-shadow: 0 12px 30px rgba(255, 107, 0, 0.36);
     }
 
+    /* Reflexo luminoso periódico no botão principal */
+    .btn-hero-roteirizar::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+      transform: skewX(-22deg);
+      animation: sheenSweep 4.2s infinite;
+    }
+
+    @keyframes sheenSweep {
+      0%, 72% { left: -100%; }
+      100% { left: 180%; }
+    }
+
     .btn-hero-roteirizar:hover {
       transform: translateY(-2px);
       filter: brightness(1.07);
-      box-shadow: 0 16px 38px rgba(255, 107, 0, 0.52);
+      box-shadow: 0 16px 38px rgba(255, 107, 0, 0.54);
+    }
+
+    .btn-hero-roteirizar:active,
+    .btn-secondary-nav:active {
+      transform: scale(0.98);
     }
 
     .btn-secondary-nav {
@@ -594,14 +808,15 @@
     .btn-secondary-nav:hover {
       border-color: var(--orange-main);
       background: #121218;
-      box-shadow: 0 0 18px rgba(255, 107, 0, 0.16);
+      transform: translateY(-1px);
+      box-shadow: 0 0 18px rgba(255, 107, 0, 0.18);
     }
 
     .btn-secondary-nav.active {
-      background: linear-gradient(180deg, rgba(255, 107, 0, 0.14) 0%, #0D0D12 100%);
+      background: linear-gradient(180deg, rgba(255, 107, 0, 0.16) 0%, #0D0D12 100%);
       border-color: var(--orange-main);
       color: var(--orange-bright);
-      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.85), 0 0 20px rgba(255, 107, 0, 0.22);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.85), 0 0 20px rgba(255, 107, 0, 0.24);
     }
 
     /* STEPPER / PASSOS DA ROTEIRIZAÇÃO */
@@ -612,6 +827,11 @@
       padding: 18px;
       margin-bottom: 18px;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      transition: border-color 0.25s ease;
+    }
+
+    .step-card:hover {
+      border-color: rgba(255, 255, 255, 0.15);
     }
 
     .step-header {
@@ -686,7 +906,7 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      transition: all 0.16s ease;
+      transition: all 0.18s ease;
     }
 
     .btn-reset-drivers:hover {
@@ -766,7 +986,7 @@
       border: 1px solid var(--border-subtle);
       background: #0A0A0E;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
       user-select: none;
     }
 
@@ -778,7 +998,12 @@
     .driver-toggle:hover {
       background: #121218;
       border-color: var(--orange-main);
+      transform: translateX(2px);
       box-shadow: 0 0 16px rgba(255, 107, 0, 0.14);
+    }
+
+    .driver-toggle:active {
+      transform: scale(0.985);
     }
 
     .driver-toggle.unavailable {
@@ -827,6 +1052,7 @@
       letter-spacing: 0.5px;
       padding: 5px 10px;
       border-radius: 999px;
+      transition: all 0.2s ease;
     }
 
     .status-pill.ok {
@@ -841,9 +1067,10 @@
       border: 1px solid rgba(251, 113, 133, 0.65);
     }
 
-    /* ÁREA DE UPLOAD DRAG & DROP FUTURISTA */
+    /* ÁREA DE UPLOAD DRAG & DROP COM SCANNER LASER FUTURISTA */
     .upload-zone {
       position: relative;
+      overflow: hidden;
       border: 2px dashed rgba(255, 107, 0, 0.35);
       border-radius: var(--radius-lg);
       padding: 34px 20px;
@@ -856,15 +1083,42 @@
       flex-direction: column;
       align-items: center;
       gap: 12px;
-      transition: all 0.22s ease;
+      transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Feixe scanner laser que varre ao passar o mouse ou arrastar arquivo */
+    .upload-zone::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -15%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--orange-main), var(--orange-bright), var(--orange-main), transparent);
+      box-shadow: 0 0 18px 3px rgba(255, 107, 0, 0.65);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .upload-zone:hover::after,
+    .upload-zone.dragover::after {
+      opacity: 1;
+      animation: laserScan 1.8s ease-in-out infinite;
+    }
+
+    @keyframes laserScan {
+      0% { top: 0%; opacity: 0.2; }
+      50% { top: 100%; opacity: 1; }
+      100% { top: 0%; opacity: 0.2; }
     }
 
     .upload-zone:hover, .upload-zone.dragover {
       border-color: var(--orange-main);
+      border-style: solid;
       background:
         radial-gradient(circle at 50% 0%, rgba(255, 107, 0, 0.18), transparent 70%),
         #07070B;
-      box-shadow: 0 0 32px rgba(255, 107, 0, 0.24);
+      box-shadow: 0 0 34px rgba(255, 107, 0, 0.26);
       transform: translateY(-2px);
     }
 
@@ -878,6 +1132,13 @@
       align-items: center;
       justify-content: center;
       box-shadow: 0 0 28px rgba(255, 107, 0, 0.48);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+
+    .upload-zone:hover .upload-icon-circle,
+    .upload-zone.dragover .upload-icon-circle {
+      transform: translateY(-4px) scale(1.07);
+      box-shadow: 0 0 38px rgba(255, 107, 0, 0.72);
     }
 
     .loaded-file-pill {
@@ -891,13 +1152,18 @@
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 700;
+      animation: badgeDropIn 0.32s ease-out both;
     }
 
     .upload-zone input[type="file"] {
       display: none;
     }
 
-    /* KPIS E RESULTADO */
+    /* KPIS E RESULTADO COM FEEDBACK VISUAL DE CONCLUSÃO */
+    #routing-result-area.result-reveal {
+      animation: panelEnterHUD 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -912,6 +1178,8 @@
     }
 
     .kpi-card {
+      position: relative;
+      overflow: hidden;
       background: linear-gradient(180deg, #0D0D12 0%, #050507 100%);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
@@ -921,6 +1189,20 @@
       justify-content: center;
       gap: 5px;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      animation: cardCascadeIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+
+    .kpi-card:nth-child(1) { animation-delay: 0.04s; }
+    .kpi-card:nth-child(2) { animation-delay: 0.09s; }
+    .kpi-card:nth-child(3) { animation-delay: 0.14s; }
+    .kpi-card:nth-child(4) { animation-delay: 0.19s; }
+    .kpi-card:nth-child(5) { animation-delay: 0.24s; }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 107, 0, 0.45);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.8), 0 0 18px rgba(255, 107, 0, 0.14);
     }
 
     .kpi-label {
@@ -937,6 +1219,18 @@
       color: #FFFFFF;
     }
 
+    @keyframes completionPulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); transform: scale(0.99); }
+      55% { box-shadow: 0 0 28px 4px rgba(16, 185, 129, 0.22); transform: scale(1); }
+      100% { box-shadow: 0 0 14px rgba(16, 185, 129, 0.10); transform: scale(1); }
+    }
+
+    @keyframes warningPulse {
+      0% { box-shadow: 0 0 0 0 rgba(255, 107, 0, 0.55); transform: scale(0.99); }
+      55% { box-shadow: 0 0 28px 4px rgba(255, 107, 0, 0.25); transform: scale(1); }
+      100% { box-shadow: 0 0 14px rgba(255, 107, 0, 0.12); transform: scale(1); }
+    }
+
     .alert-box {
       margin-top: 16px;
       padding: 15px 16px;
@@ -951,12 +1245,14 @@
       background: rgba(255, 107, 0, 0.14);
       border: 1px solid var(--border-orange);
       color: #FFFFFF;
+      animation: warningPulse 0.85s ease-out both;
     }
 
     .alert-success {
-      background: rgba(6, 78, 59, 0.38);
-      border: 1px solid rgba(52, 211, 153, 0.50);
+      background: rgba(6, 78, 59, 0.42);
+      border: 1px solid rgba(52, 211, 153, 0.55);
       color: #ECFDF5;
+      animation: completionPulse 0.85s ease-out both;
     }
 
     .alert-danger {
@@ -1010,8 +1306,30 @@
       color: var(--orange-bright);
     }
 
+    @keyframes rowSlideIn {
+      from { opacity: 0; transform: translateX(-10px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes rowFlashUpdate {
+      0% { background-color: rgba(255, 107, 0, 0.28); }
+      100% { background-color: transparent; }
+    }
+
+    tbody tr {
+      transition: background-color 0.16s ease;
+    }
+
+    tbody tr.row-animate {
+      animation: rowSlideIn 0.34s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+
+    tbody tr.row-updated {
+      animation: rowFlashUpdate 0.9s ease-out;
+    }
+
     tbody tr:hover {
-      background: rgba(255, 107, 0, 0.05);
+      background: rgba(255, 107, 0, 0.06);
     }
 
     /* SELETOR DE AJUSTE MANUAL NA PRÉVIA */
@@ -1285,7 +1603,7 @@
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
       gap: 16px;
-      transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+      transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
     }
 
     @media (max-width: 560px) {
@@ -1314,6 +1632,7 @@
     .vehicle-item:hover {
       border-color: var(--orange-main);
       background: #0E0E14;
+      transform: translateX(2px);
       box-shadow: 0 0 18px rgba(255, 107, 0, 0.14);
     }
 
@@ -1443,7 +1762,7 @@
       position: fixed;
       bottom: 24px;
       left: 50%;
-      transform: translateX(-50%) translateY(12px);
+      transform: translateX(-50%) translateY(16px) scale(0.96);
       background: #030305;
       backdrop-filter: blur(18px);
       color: #FFFFFF;
@@ -1456,14 +1775,14 @@
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.95), 0 0 24px rgba(255, 107, 0, 0.35);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.25s ease, transform 0.25s ease;
+      transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
       text-align: center;
       max-width: 90vw;
     }
 
     #toast.show {
       opacity: 1;
-      transform: translateX(-50%) translateY(0);
+      transform: translateX(-50%) translateY(0) scale(1);
     }
   </style>
 </head>
@@ -1473,6 +1792,21 @@
   <div id="splash-screen">
     <img src="logo.png" alt="Rodalog Logo" />
     <div class="splash-loader"></div>
+  </div>
+
+  <!-- OVERLAY DE PROCESSAMENTO FUTURISTA -->
+  <div id="routing-processing-overlay">
+    <div class="hud-process-box">
+      <div style="position: relative; display: flex; align-items: center; justify-content: center;">
+        <div class="hud-radar-ring"></div>
+        <i data-lucide="cpu" size="24" class="hud-radar-icon"></i>
+      </div>
+      <div class="hud-process-title" id="hud-process-title">Processando Malha de DTs</div>
+      <div class="hud-process-sub mono" id="hud-process-sub">Calculando capacidade, ranking #1–#10 e tolerância +5%...</div>
+      <div class="hud-progress-track">
+        <div class="hud-progress-fill" id="hud-progress-fill"></div>
+      </div>
+    </div>
   </div>
 
   <!-- NOTIFICAÇÃO FLUTUANTE -->
@@ -1495,7 +1829,7 @@
     </header>
 
     <!-- TELA 1: ESCOLHA A UNIDADE -->
-    <section id="view-unidades" class="panel">
+    <section id="view-unidades" class="panel view-animate-in">
       <div class="panel-header">
         <div class="panel-title">
           <span class="panel-title-icon"><i data-lucide="map-pin" size="18"></i></span>
@@ -1781,6 +2115,8 @@
     // Estado ativo da roteirização atual para permitir ajuste manual antes do download
     let estadoRoteirizacaoAtual = null;
     let houveAjusteManual = false;
+    let dtAtualizadaManualmente = null;
+    let animarEntradaResultado = false;
 
     // Inicializa ícones, Drag & Drop e Splash Screen de 2 segundos
     window.addEventListener("DOMContentLoaded", () => {
@@ -1790,6 +2126,66 @@
         document.getElementById("splash-screen").classList.add("hidden");
       }, 2000);
     });
+
+    // Helper para disparar transição futurista suave ao exibir elementos
+    function aplicarTransicaoEntrada(el) {
+      if (!el) return;
+      el.classList.remove("view-animate-in");
+      void el.offsetWidth;
+      el.classList.add("view-animate-in");
+    }
+
+    // Controle do overlay HUD de processamento
+    function mostrarOverlayProcessamento(ativo, progresso = 0, subtitulo = "") {
+      const overlay = document.getElementById("routing-processing-overlay");
+      const fill = document.getElementById("hud-progress-fill");
+      const subEl = document.getElementById("hud-process-sub");
+      if (!overlay) return;
+
+      if (ativo) {
+        if (fill) fill.style.width = `${progresso}%`;
+        if (subtitulo && subEl) subEl.textContent = subtitulo;
+        overlay.classList.add("active");
+      } else {
+        if (fill) fill.style.width = "100%";
+        setTimeout(() => {
+          overlay.classList.remove("active");
+          setTimeout(() => { if (fill) fill.style.width = "0%"; }, 260);
+        }, 180);
+      }
+    }
+
+    // Animação progressiva dos números nos KPIs ao concluir roteirização
+    function animarContadoresKPI() {
+      const counters = document.querySelectorAll("#routing-kpis .kpi-counter");
+      counters.forEach(el => {
+        const target = parseFloat(el.dataset.target || "0");
+        const suffix = el.dataset.suffix || "";
+        const isDecimal = !Number.isInteger(target);
+        const duration = 520;
+        const startTime = performance.now();
+
+        function step(now) {
+          const elapsed = now - startTime;
+          const progress = Math.min(elapsed / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const current = target * eased;
+
+          if (isDecimal) {
+            el.textContent = `${(Math.round(current * 100) / 100)}${suffix}`;
+          } else {
+            el.textContent = `${Math.round(current)}${suffix}`;
+          }
+
+          if (progress < 1) {
+            requestAnimationFrame(step);
+          } else {
+            el.textContent = `${target}${suffix}`;
+          }
+        }
+        requestAnimationFrame(step);
+      });
+    }
 
     function configurarDragAndDrop() {
       const dropZone = document.getElementById("drop-zone");
@@ -2086,6 +2482,8 @@
       nomeArquivoGerado = "";
       estadoRoteirizacaoAtual = null;
       houveAjusteManual = false;
+      dtAtualizadaManualmente = null;
+      animarEntradaResultado = false;
 
       const btnRecalc = document.getElementById("btn-recalcular-auto");
       if (btnRecalc) btnRecalc.classList.add("hidden");
@@ -2104,7 +2502,9 @@
         fileBadge.classList.add("hidden");
       }
 
-      document.getElementById("routing-result-area").classList.add("hidden");
+      const resultArea = document.getElementById("routing-result-area");
+      resultArea.classList.add("hidden");
+      resultArea.classList.remove("result-reveal");
       document.getElementById("routing-kpis").innerHTML = "";
       document.getElementById("routing-alert").innerHTML = "";
       document.getElementById("routing-preview-body").innerHTML = "";
@@ -2119,16 +2519,21 @@
       lucide.createIcons();
     }
 
-    // SELEÇÃO DE UNIDADE
+    // SELEÇÃO DE UNIDADE COM TRANSIÇÃO HUD
     async function selecionarUnidade(unidade) {
       unidadeAtual = unidade;
       indisponiveisIds.clear();
       limparRoteirizacao(false);
 
       document.getElementById("current-unit-label").textContent = unidade;
-      document.getElementById("active-unit-bar").classList.remove("hidden");
+      const unitBar = document.getElementById("active-unit-bar");
+      unitBar.classList.remove("hidden");
+
       document.getElementById("view-unidades").classList.add("hidden");
-      document.getElementById("view-sistema").classList.remove("hidden");
+      const viewSistema = document.getElementById("view-sistema");
+      viewSistema.classList.remove("hidden");
+      aplicarTransicaoEntrada(viewSistema);
+
       document.getElementById("filtro-indisponibilidade").value = "";
 
       abrirAba("roteirizar");
@@ -2142,7 +2547,10 @@
       limparRoteirizacao(false);
       document.getElementById("active-unit-bar").classList.add("hidden");
       document.getElementById("view-sistema").classList.add("hidden");
-      document.getElementById("view-unidades").classList.remove("hidden");
+
+      const viewUnidades = document.getElementById("view-unidades");
+      viewUnidades.classList.remove("hidden");
+      aplicarTransicaoEntrada(viewUnidades);
     }
 
     function abrirAba(aba, resetForm = false) {
@@ -2153,7 +2561,9 @@
       document.getElementById("nav-cadastrar").classList.remove("active");
       document.getElementById("nav-buscar").classList.remove("active");
 
-      document.getElementById(`tab-${aba}`).classList.remove("hidden");
+      const tabAlvo = document.getElementById(`tab-${aba}`);
+      tabAlvo.classList.remove("hidden");
+      aplicarTransicaoEntrada(tabAlvo);
 
       if (aba === "cadastrar") {
         document.getElementById("nav-cadastrar").classList.add("active");
@@ -2515,11 +2925,15 @@
         fileBadge.classList.remove("hidden");
       }
 
+      mostrarOverlayProcessamento(true, 28, "Lendo estrutura e DTs da planilha...");
+
       const reader = new FileReader();
       reader.onload = function (e) {
         const buffer = new Uint8Array(e.target.result);
         ultimoArquivoExcel = { buffer: buffer, fileName: file.name };
-        executarRoteirizacaoNoBuffer(buffer, file.name, true);
+        setTimeout(() => {
+          executarRoteirizacaoNoBuffer(buffer, file.name, true, true);
+        }, 120);
       };
 
       reader.readAsArrayBuffer(file);
@@ -2531,14 +2945,19 @@
       return argb.endsWith("FFFF00") || argb.endsWith("FFF2CC") || argb.endsWith("FFE699") || argb.endsWith("FFEB9C");
     }
 
-    async function executarRoteirizacaoNoBuffer(buffer, originalFileName, salvarBackup) {
+    async function executarRoteirizacaoNoBuffer(buffer, originalFileName, salvarBackup, exibirHud = false) {
       try {
+        if (exibirHud) {
+          mostrarOverlayProcessamento(true, 62, "Alocando frota #1–#10 e tolerância +5%...");
+        }
+
         const workbookXlsx = XLSX.read(buffer, { type: "array" });
         const firstSheetName = workbookXlsx.SheetNames[0];
         const worksheetXlsx = workbookXlsx.Sheets[firstSheetName];
         const rows = XLSX.utils.sheet_to_json(worksheetXlsx, { header: 1, defval: "" });
 
         if (rows.length < 2) {
+          if (exibirHud) mostrarOverlayProcessamento(false);
           mostrarToast("A planilha está vazia ou inválida.");
           return;
         }
@@ -2567,6 +2986,7 @@
         }
 
         if (colDT === -1 || colCX === -1) {
+          if (exibirHud) mostrarOverlayProcessamento(false);
           mostrarToast("Colunas 'DT' ou 'CX Convertida Parada' não encontradas no Excel!");
           return;
         }
@@ -2729,19 +3149,37 @@
         };
 
         houveAjusteManual = false;
+        dtAtualizadaManualmente = null;
+        animarEntradaResultado = true;
+
         const btnRecalc = document.getElementById("btn-recalcular-auto");
         if (btnRecalc) btnRecalc.classList.add("hidden");
 
+        if (exibirHud) {
+          mostrarOverlayProcessamento(true, 92, "Gerando arquivo Excel estilizado...");
+        }
+
         await reconstruirBufferExcelEGerarPrevia(salvarBackup);
+
+        if (exibirHud) {
+          mostrarOverlayProcessamento(false);
+          setTimeout(() => {
+            const area = document.getElementById("routing-result-area");
+            if (area) {
+              area.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+          }, 220);
+        }
       } catch (err) {
         console.error(err);
+        if (exibirHud) mostrarOverlayProcessamento(false);
         mostrarToast("Erro ao processar o arquivo Excel. Verifique o formato.");
       }
     }
 
     function recalcularAutomatico() {
       if (!ultimoArquivoExcel) return;
-      executarRoteirizacaoNoBuffer(ultimoArquivoExcel.buffer, ultimoArquivoExcel.fileName, false);
+      executarRoteirizacaoNoBuffer(ultimoArquivoExcel.buffer, ultimoArquivoExcel.fileName, false, true);
       mostrarToast("Alocação automática restaurada.");
     }
 
@@ -2775,6 +3213,9 @@
       }
 
       houveAjusteManual = true;
+      dtAtualizadaManualmente = dtAlvo;
+      animarEntradaResultado = false;
+
       const btnRecalc = document.getElementById("btn-recalcular-auto");
       if (btnRecalc) btnRecalc.classList.remove("hidden");
 
@@ -2848,6 +3289,11 @@
       const tbody = document.getElementById("routing-preview-body");
 
       area.classList.remove("hidden");
+      if (animarEntradaResultado) {
+        area.classList.remove("result-reveal");
+        void area.offsetWidth;
+        area.classList.add("result-reveal");
+      }
 
       const totalRotas = rotas.length;
       const alocadas = totalRotas - naoAtendidas.length;
@@ -2871,25 +3317,29 @@
       kpiGrid.innerHTML = `
         <div class="kpi-card">
           <span class="kpi-label">Total de DTs</span>
-          <span class="kpi-value mono">${totalRotas}</span>
+          <span class="kpi-value mono kpi-counter" data-target="${totalRotas}">${totalRotas}</span>
         </div>
         <div class="kpi-card">
           <span class="kpi-label">Alocadas</span>
-          <span class="kpi-value mono" style="color: #6EE7B7;">${alocadas}</span>
+          <span class="kpi-value mono kpi-counter" data-target="${alocadas}" style="color: #6EE7B7;">${alocadas}</span>
         </div>
         <div class="kpi-card">
           <span class="kpi-label">#1–#10 Escalados</span>
-          <span class="kpi-value mono" style="color: var(--orange-bright);">${top10Escalados}/${totalTop10Disp}</span>
+          <span class="kpi-value mono" style="color: var(--orange-bright);"><span class="kpi-counter" data-target="${top10Escalados}">${top10Escalados}</span>/${totalTop10Disp}</span>
         </div>
         <div class="kpi-card">
           <span class="kpi-label">Sem Veículo</span>
-          <span class="kpi-value mono" style="color: ${naoAtendidas.length > 0 ? "#FDA4AF" : "#FFFFFF"};">${naoAtendidas.length}</span>
+          <span class="kpi-value mono kpi-counter" data-target="${naoAtendidas.length}" style="color: ${naoAtendidas.length > 0 ? "#FDA4AF" : "#FFFFFF"};">${naoAtendidas.length}</span>
         </div>
         <div class="kpi-card">
           <span class="kpi-label">Volume Total</span>
-          <span class="kpi-value mono" style="color: #FFFFFF;">${totalCaixasGeral} cx</span>
+          <span class="kpi-value mono kpi-counter" data-target="${totalCaixasGeral}" data-suffix=" cx" style="color: #FFFFFF;">${totalCaixasGeral} cx</span>
         </div>
       `;
+
+      if (animarEntradaResultado) {
+        animarContadoresKPI();
+      }
 
       if (naoAtendidas.length > 0) {
         const listaDTs = naoAtendidas.map(r => `DT ${r.dt} (${r.totalCaixas} cx)`).join(", ");
@@ -2905,8 +3355,11 @@
         `;
       }
 
-      tbody.innerHTML = rotas.map(r => {
+      tbody.innerHTML = rotas.map((r, index) => {
         const idSelecionado = r.veiculoAlocado ? String(r.veiculoAlocado.id) : "";
+        const rowClass = animarEntradaResultado
+          ? `class="row-animate" style="animation-delay: ${Math.min(index * 0.035, 0.55)}s"`
+          : (dtAtualizadaManualmente === r.dt ? `class="row-updated"` : "");
 
         const opcoesMotoristas = veiculosElegiveis.map(v => {
           const idV = String(v.id);
@@ -2944,7 +3397,7 @@
             : "";
 
           return `
-            <tr>
+            <tr ${rowClass}>
               <td class="mono"><b>${r.dt}</b></td>
               <td class="mono"><b>${r.totalCaixas} cx</b></td>
               <td><span class="plate-badge mono">${normalizarPlaca(r.veiculoAlocado.placa)}</span></td>
@@ -2955,7 +3408,7 @@
           `;
         } else {
           return `
-            <tr>
+            <tr ${rowClass}>
               <td class="mono"><b>${r.dt}</b></td>
               <td class="mono"><b>${r.totalCaixas} cx</b></td>
               <td style="color: var(--text-soft);"><i>EM BRANCO</i></td>
@@ -2966,6 +3419,9 @@
           `;
         }
       }).join("");
+
+      animarEntradaResultado = false;
+      dtAtualizadaManualmente = null;
     }
 
     function baixarExcelAtualizado() {
