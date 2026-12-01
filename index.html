@@ -350,9 +350,7 @@
     }
 
     .city-lock-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
+      display: inline-block;
       background: rgba(56, 189, 248, 0.14);
       color: #7DD3FC;
       border: 1px solid rgba(56, 189, 248, 0.4);
@@ -361,13 +359,14 @@
       font-size: 0.68rem;
       font-weight: 700;
       letter-spacing: 0.2px;
-      flex-shrink: 0;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .obs-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
+      display: inline-block;
       background: rgba(255, 193, 7, 0.12);
       color: #FFE082;
       border: 1px solid rgba(255, 193, 7, 0.35);
@@ -375,6 +374,10 @@
       border-radius: 6px;
       font-size: 0.7rem;
       font-weight: 600;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .fila-geral-badge {
@@ -572,6 +575,7 @@
       border-radius: var(--radius);
       padding: 16px;
       margin-bottom: 16px;
+      overflow: hidden;
     }
 
     .step-header {
@@ -689,8 +693,9 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: 8px;
-      max-height: 280px;
+      max-height: 290px;
       overflow-y: auto;
+      overflow-x: hidden;
       padding-right: 4px;
     }
 
@@ -711,6 +716,9 @@
 
     .driver-toggle {
       min-height: 62px;
+      width: 100%;
+      min-width: 0;
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -745,18 +753,20 @@
     }
 
     .driver-toggle-text {
+      flex: 1 1 auto;
       display: flex;
       flex-direction: column;
       gap: 4px;
       min-width: 0;
+      overflow: hidden;
     }
 
     .driver-name-line {
       display: flex;
       align-items: center;
       gap: 6px;
-      flex-wrap: wrap;
       min-width: 0;
+      overflow: hidden;
     }
 
     .driver-toggle-text b {
@@ -765,6 +775,13 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .driver-city-row {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      max-width: 100%;
     }
 
     .driver-toggle-text span.sub-info {
@@ -1287,6 +1304,7 @@
       flex-direction: column;
       gap: 6px;
       min-width: 0;
+      overflow: hidden;
     }
 
     .vehicle-title-row {
@@ -1330,6 +1348,14 @@
       flex-wrap: wrap;
       gap: 6px;
       margin-top: 2px;
+      max-width: 100%;
+    }
+
+    .vehicle-meta-tags .city-lock-badge {
+      white-space: normal;
+      border-radius: 8px;
+      line-height: 1.35;
+      padding: 3px 9px;
     }
 
     .vehicle-item-btns {
@@ -2270,8 +2296,8 @@
           ? `<span class="rank-badge mono">${obterEtiquetaRanking(v)}</span>`
           : "";
 
-        const badgeCidade = isCityLocked
-          ? `<span class="city-lock-badge" title="Atende somente: ${escaparHtml(v.cidadesExclusivas)}">📍 ${escaparHtml(v.cidadesExclusivas)}</span>`
+        const cityRow = isCityLocked
+          ? `<div class="driver-city-row"><span class="city-lock-badge" title="Atende somente: ${escaparHtml(v.cidadesExclusivas)}">📍 ${escaparHtml(v.cidadesExclusivas)}</span></div>`
           : "";
 
         const obsLinha = v.observacoes
@@ -2284,8 +2310,8 @@
               <div class="driver-name-line">
                 ${badgeRank}
                 <b>${escaparHtml(v.motorista)}</b>
-                ${badgeCidade}
               </div>
+              ${cityRow}
               <span class="sub-info mono">${escaparHtml(v.placa)} • ${escaparHtml(v.tipo)} (${v.capacidade} cx | máx ${capMax})</span>
               ${obsLinha}
             </div>
@@ -2773,8 +2799,6 @@
 
         const usarTop10 = priorizarTop10Ativo();
 
-        // TRAVA ABSOLUTA: Motoristas com cidade exclusiva NUNCA entram no pool geral,
-        // mesmo que sejam #1 a #10 ou não lotem o caminhão.
         const motoristasExclusivos = ordenarFrotaComTop10(
           veiculosDisponiveis.filter(v => ehMotoristaExclusivoCidade(v)),
           usarTop10
@@ -2782,9 +2806,6 @@
 
         const motoristasGerais = veiculosDisponiveis.filter(v => !ehMotoristaExclusivoCidade(v));
 
-        // ---------------------------------------------------------------------
-        // ETAPA 1: ALOCAR DTs PARA MOTORISTAS COM CIDADES EXCLUSIVAS
-        // ---------------------------------------------------------------------
         if (motoristasExclusivos.length > 0 && colCidade === -1) {
           mostrarToast("Aviso: coluna de Cidade não encontrada na planilha para aplicar exceções.");
         }
@@ -2812,9 +2833,6 @@
           }
         });
 
-        // ---------------------------------------------------------------------
-        // ETAPA 2: DISTRIBUIR DTs RESTANTES APENAS ENTRE MOTORISTAS SEM TRAVA
-        // ---------------------------------------------------------------------
         const top10Gerais = usarTop10
           ? motoristasGerais
               .filter(v => ehTop10(v) && !ehMotoristaExclusivoCidade(v))
@@ -3082,11 +3100,11 @@
             : "";
 
           const cityLockTag = ehMotoristaExclusivoCidade(r.veiculoAlocado)
-            ? `<div style="margin-top:5px;"><span class="city-lock-badge">📍 Exclusivo: ${escaparHtml(r.veiculoAlocado.cidadesExclusivas)}</span></div>`
+            ? `<div style="margin-top:5px;"><span class="city-lock-badge" style="white-space:normal; border-radius:8px;">📍 Exclusivo: ${escaparHtml(r.veiculoAlocado.cidadesExclusivas)}</span></div>`
             : "";
 
           const obsTag = r.veiculoAlocado.observacoes
-            ? `<div style="margin-top:5px;"><span class="obs-badge">⚠️ ${escaparHtml(r.veiculoAlocado.observacoes)}</span></div>`
+            ? `<div style="margin-top:5px;"><span class="obs-badge" style="white-space:normal;">⚠️ ${escaparHtml(r.veiculoAlocado.observacoes)}</span></div>`
             : "";
 
           return `
