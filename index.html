@@ -1726,8 +1726,8 @@
   </div>
 
   <script>
-    // URL DO GOOGLE APPS SCRIPT INTEGRADA
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzw6aE7o-MOAgD81TuChMoVvE2RlFMGl7-GkfK0fttwFjfOOceaayol2bSnL1_acDeYdg/exec";
+    // URL DO GOOGLE APPS SCRIPT ATUALIZADA
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxuvijz7lYyy8__KKraqVdqddkC9p0rxThqAYm7bV85XzEmCHjFtZ5lJpwLhuRxzWMJbQ/exec";
 
     // TOLERÂNCIA DE CAPACIDADE (+5%)
     const TOLERANCIA_CAPACIDADE = 1.05;
@@ -1863,7 +1863,7 @@
     }
 
     // =========================================================================
-    // HELPERS DO RANKING (#1 a #10) E CACHE LOCAL BLINDADO (RANKING + CIDADES + OBS)
+    // HELPERS DO RANKING (#1 a #10) E CACHE LOCAL BLINDADO
     // =========================================================================
     function normalizarRanking(valor) {
       if (valor === null || valor === undefined || valor === "") return null;
@@ -1890,7 +1890,6 @@
         const raw = localStorage.getItem(obterChaveCacheExtras(unidade));
         if (raw) return JSON.parse(raw);
 
-        // Migração automática do formato antigo de cache se existir
         const legado = localStorage.getItem(`rodalog_top10_map_${unidade}`);
         if (legado) {
           const parsedLegado = JSON.parse(legado);
@@ -2353,7 +2352,7 @@
     }
 
     async function salvarVeiculo() {
-      const id = document.getElementById("veiculo-id").value.trim();
+      const idExistente = document.getElementById("veiculo-id").value.trim();
       const motorista = document.getElementById("veiculo-motorista").value.toUpperCase().trim();
       const placa = normalizarPlaca(document.getElementById("veiculo-placa").value);
       const tipo = normalizarTipoVeiculo(document.getElementById("veiculo-tipo").value);
@@ -2368,7 +2367,7 @@
       }
 
       const placaDuplicada = frotaUnidade.find(
-        v => String(v.id) !== String(id) && normalizarPlaca(v.placa) === placa
+        v => String(v.id) !== String(idExistente) && normalizarPlaca(v.placa) === placa
       );
       if (placaDuplicada) {
         mostrarToast(`Placa ${placa} já cadastrada para ${placaDuplicada.motorista}!`);
@@ -2378,14 +2377,15 @@
 
       if (ranking !== null) {
         frotaUnidade.forEach(v => {
-          if (String(v.id) !== String(id) && normalizarRanking(v.ranking) === ranking) {
+          if (String(v.id) !== String(idExistente) && normalizarRanking(v.ranking) === ranking) {
             v.ranking = null;
           }
         });
       }
 
+      const idProvisorio = idExistente || String(Date.now());
       const veiculoObj = {
-        id,
+        id: idExistente,
         motorista,
         placa,
         tipo,
@@ -2395,7 +2395,7 @@
         observacoes
       };
 
-      // Atualiza imediatamente no cache local blindado
+      // 1. Grava no mapa local de extras (por ID e por Placa)
       const mapaAtual = carregarMapaExtrasLocal(unidadeAtual);
       if (ranking !== null) {
         Object.keys(mapaAtual).forEach(k => {
@@ -2405,9 +2405,23 @@
         });
       }
       const dadosExtras = { ranking, cidadesExclusivas, observacoes };
-      if (id) mapaAtual[`id:${id}`] = dadosExtras;
+      mapaAtual[`id:${idProvisorio}`] = dadosExtras;
       mapaAtual[`placa:${placa}`] = dadosExtras;
       localStorage.setItem(obterChaveCacheExtras(unidadeAtual), JSON.stringify(mapaAtual));
+
+      // 2. Atualiza imediatamente a lista em memória e o localStorage da frota
+      const idxExistente = frotaUnidade.findIndex(
+        v => (idExistente && String(v.id) === String(idExistente)) || normalizarPlaca(v.placa) === placa
+      );
+      const registroAtualizado = { ...veiculoObj, id: idProvisorio };
+      if (idxExistente !== -1) {
+        frotaUnidade[idxExistente] = registroAtualizado;
+      } else {
+        frotaUnidade.push(registroAtualizado);
+      }
+      localStorage.setItem(`rodalog_${unidadeAtual}`, JSON.stringify(frotaUnidade));
+      filtrarVeiculos();
+      renderizarSeletorIndisponibilidade();
 
       try {
         mostrarToast("Salvando no Google Drive...");
@@ -2421,18 +2435,20 @@
         });
         const json = await resp.json();
         if (json.status === "success") {
-          if (json.id) {
-            mapaAtual[`id:${String(json.id)}`] = dadosExtras;
-            localStorage.setItem(obterChaveCacheExtras(unidadeAtual), JSON.stringify(mapaAtual));
-          }
+          const idFinal = json.id ? String(json.id) : idProvisorio;
+          mapaAtual[`id:${idFinal}`] = dadosExtras;
+          mapaAtual[`placa:${placa}`] = dadosExtras;
+          localStorage.setItem(obterChaveCacheExtras(unidadeAtual), JSON.stringify(mapaAtual));
+
           mostrarToast(cidadesExclusivas ? `Salvo com trava para: ${cidadesExclusivas}` : "Veículo salvo com sucesso!");
           limparFormularioVeiculo();
           await carregarFrotaDaUnidade();
         } else {
-          mostrarToast(json.message || "Erro ao salvar.");
+          mostrarToast(json.message || "Erro ao salvar no Drive (salvo localmente).");
         }
       } catch (e) {
-        mostrarToast("Erro de rede ao salvar no Drive.");
+        limparFormularioVeiculo();
+        mostrarToast("Salvo no cache local (sem conexão com o Drive).");
       }
     }
 
