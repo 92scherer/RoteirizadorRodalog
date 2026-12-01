@@ -34,6 +34,7 @@
 
       --success: #00C853;
       --danger: #FF3B5C;
+      --info: #38BDF8;
 
       --radius: 12px;
       --radius-sm: 8px;
@@ -63,7 +64,6 @@
       position: relative;
     }
 
-    /* Grid sutil de fundo */
     body::before {
       content: "";
       position: fixed;
@@ -76,7 +76,6 @@
       z-index: 0;
     }
 
-    /* Glow laranja discreto no topo */
     body::after {
       content: "";
       position: fixed;
@@ -348,6 +347,34 @@
       font-weight: 800;
       letter-spacing: 0.3px;
       flex-shrink: 0;
+    }
+
+    .city-lock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7DD3FC;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      flex-shrink: 0;
+    }
+
+    .obs-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 193, 7, 0.12);
+      color: #FFE082;
+      border: 1px solid rgba(255, 193, 7, 0.35);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 600;
     }
 
     .fila-geral-badge {
@@ -662,7 +689,7 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: 8px;
-      max-height: 260px;
+      max-height: 280px;
       overflow-y: auto;
       padding-right: 4px;
     }
@@ -683,7 +710,7 @@
     }
 
     .driver-toggle {
-      min-height: 58px;
+      min-height: 62px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -702,6 +729,11 @@
       background: rgba(255, 107, 0, 0.06);
     }
 
+    .driver-toggle.is-city-locked {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.05);
+    }
+
     .driver-toggle:hover {
       border-color: var(--orange);
       background: #161616;
@@ -715,14 +747,15 @@
     .driver-toggle-text {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
       min-width: 0;
     }
 
     .driver-name-line {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
+      flex-wrap: wrap;
       min-width: 0;
     }
 
@@ -738,6 +771,15 @@
       font-size: 0.72rem;
       color: var(--text-muted);
       font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .driver-toggle-text span.obs-line {
+      font-size: 0.7rem;
+      color: #FFE082;
+      font-weight: 600;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -935,8 +977,8 @@
 
     .manual-driver-select {
       height: 36px;
-      min-width: 250px;
-      max-width: 320px;
+      min-width: 260px;
+      max-width: 340px;
       padding: 0 11px;
       border-radius: 8px;
       border: 1px solid var(--border-light);
@@ -1034,10 +1076,16 @@
       color: var(--text-muted);
     }
 
+    .form-hint {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      line-height: 1.35;
+    }
+
     .form-group input,
-    .form-group select {
+    .form-group select,
+    .form-group textarea {
       width: 100%;
-      height: 46px;
       padding: 0 14px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-light);
@@ -1047,6 +1095,19 @@
       font-weight: 600;
       outline: none;
       transition: border-color 0.15s ease;
+    }
+
+    .form-group input,
+    .form-group select {
+      height: 46px;
+    }
+
+    .form-group textarea {
+      min-height: 76px;
+      padding: 12px 14px;
+      resize: vertical;
+      font-weight: 500;
+      line-height: 1.4;
     }
 
     .form-group select {
@@ -1060,7 +1121,8 @@
       cursor: pointer;
     }
 
-    .form-group input::placeholder {
+    .form-group input::placeholder,
+    .form-group textarea::placeholder {
       color: var(--text-dim);
       font-weight: 500;
     }
@@ -1071,7 +1133,8 @@
     }
 
     .form-group input:focus,
-    .form-group select:focus {
+    .form-group select:focus,
+    .form-group textarea:focus {
       border-color: var(--orange);
     }
 
@@ -1222,7 +1285,7 @@
     .vehicle-info {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
       min-width: 0;
     }
 
@@ -1260,6 +1323,13 @@
       color: var(--text-muted);
       font-weight: 500;
       line-height: 1.35;
+    }
+
+    .vehicle-meta-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
     }
 
     .vehicle-item-btns {
@@ -1373,7 +1443,7 @@
       <img src="logo.png" alt="Roteirizador Rodalog" class="main-logo" />
       <div class="title-group">
         <h1 class="system-title">Roteirizador <span class="accent">Rodalog</span></h1>
-        <p class="system-subtitle">Alocação inteligente de frota por DT, Ranking #1 a #10 e capacidade</p>
+        <p class="system-subtitle">Alocação inteligente de frota por DT, Cidades Exclusivas, Ranking #1 a #10 e capacidade</p>
       </div>
 
       <div id="active-unit-bar" class="unit-badge-bar hidden">
@@ -1473,12 +1543,12 @@
           </div>
 
           <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 12px;">
-            Motoristas do ranking <b style="color: #FFFFFF;">#1 a #10</b> aparecem primeiro e são escalados com prioridade. Toque nos motoristas que <b style="color: #FFFFFF;">não vão rodar hoje</b>:
+            Motoristas com <b style="color: #7DD3FC;">Cidades Exclusivas</b> rodam <b style="color: #FFFFFF;">somente nas cidades marcadas</b>. Toque nos motoristas que <b style="color: #FFFFFF;">não vão rodar hoje</b>:
           </p>
 
           <div class="mini-filter-wrap">
             <i data-lucide="search" size="16"></i>
-            <input type="text" id="filtro-indisponibilidade" placeholder="Filtrar motorista, placa ou #1..." oninput="renderizarSeletorIndisponibilidade()" />
+            <input type="text" id="filtro-indisponibilidade" placeholder="Filtrar motorista, placa, cidade ou #1..." oninput="renderizarSeletorIndisponibilidade()" />
           </div>
 
           <div id="lista-indisponibilidade" class="availability-grid"></div>
@@ -1498,8 +1568,8 @@
             </div>
             <strong id="upload-title-text" style="font-size: 1.02rem; color: #FFFFFF;">Toque ou arraste o arquivo Excel (.xlsx / .xls)</strong>
             <span id="loaded-file-badge" class="loaded-file-pill hidden"></span>
-            <span style="font-size: 0.84rem; color: var(--text-muted); max-width: 600px;">
-              Roteiriza primeiro <b style="color: #FFFFFF;">#1 a #10</b>, aceita até <b style="color: #FFFFFF;">+5% de tolerância</b> • Permite <b style="color: #FFFFFF;">ajuste manual</b> na prévia antes de baixar
+            <span style="font-size: 0.84rem; color: var(--text-muted); max-width: 650px;">
+              Aloca primeiro <b style="color: #7DD3FC;">Motoristas Exclusivos por Cidade</b>, depois <b style="color: #FFFFFF;">#1 a #10</b> e <b style="color: #FFFFFF;">Fila Geral</b> com tolerância de <b style="color: #FFFFFF;">+5%</b>
             </span>
             <input type="file" id="excel-input" accept=".xlsx,.xls,.csv" onchange="processarArquivoExcel(event)" />
           </label>
@@ -1521,9 +1591,10 @@
               <thead>
                 <tr>
                   <th>DT (Rota)</th>
+                  <th>Cidades da DT</th>
                   <th>Total Carga (CX)</th>
                   <th>Placa</th>
-                  <th>Entregador (Ajustável)</th>
+                  <th>Entregador / Obs (Ajustável)</th>
                   <th>Capacidade (+5% máx)</th>
                   <th>Status</th>
                 </tr>
@@ -1599,6 +1670,17 @@
               <option value="10">#10</option>
             </select>
           </div>
+
+          <div class="form-group full-span">
+            <label for="veiculo-cidades">Cidades Exclusivas (Trava de Região — Opcional)</label>
+            <input type="text" id="veiculo-cidades" placeholder="EX: CANOAS, ESTEIO, SAPUCAIA DO SUL (Deixe em branco para atender qualquer cidade)" style="text-transform: uppercase;" />
+            <span class="form-hint">Se preenchido, este motorista será escalado <b>somente</b> em DTs dessas cidades (mesmo sem lotar) e não entrará nas demais rotas. Separe múltiplas cidades por vírgula.</span>
+          </div>
+
+          <div class="form-group full-span">
+            <label for="veiculo-observacoes">Observações Operacionais do Motorista (Opcional)</label>
+            <textarea id="veiculo-observacoes" placeholder="Ex: Atende somente clientes com doca baixa / Não realiza descarga manual / Saída após 07h..."></textarea>
+          </div>
         </div>
 
         <div class="btn-row">
@@ -1628,7 +1710,7 @@
 
         <div class="search-box">
           <i data-lucide="search" size="18"></i>
-          <input type="text" id="campo-busca" placeholder="Pesquisar por motorista, placa, tipo ou #1..." oninput="filtrarVeiculos()" />
+          <input type="text" id="campo-busca" placeholder="Pesquisar por motorista, placa, tipo, cidade ou observação..." oninput="filtrarVeiculos()" />
         </div>
 
         <div id="lista-veiculos" class="vehicle-list"></div>
@@ -1657,11 +1739,9 @@
     let arquivoExportacaoPronto = null;
     let nomeArquivoGerado = "";
 
-    // Estado ativo da roteirização atual para permitir ajuste manual antes do download
     let estadoRoteirizacaoAtual = null;
     let houveAjusteManual = false;
 
-    // Inicializa ícones, Drag & Drop e Splash Screen de 2 segundos
     window.addEventListener("DOMContentLoaded", () => {
       lucide.createIcons();
       configurarDragAndDrop();
@@ -1713,6 +1793,14 @@
         .trim();
     }
 
+    function escaparHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function normalizarPlaca(placa) {
       return String(placa || "")
         .toUpperCase()
@@ -1720,7 +1808,6 @@
         .trim();
     }
 
-    // Corrige auto-conversão de "3/4" para data pelo Google Sheets (ex: "FRI APR 03 2026...")
     function normalizarTipoVeiculo(tipoRaw) {
       const str = String(tipoRaw || "").trim();
       if (!str) return "VAN";
@@ -1739,6 +1826,42 @@
 
     function capacidadeComTolerancia(capacidadeBase) {
       return Math.round(Number(capacidadeBase || 0) * TOLERANCIA_CAPACIDADE * 100) / 100;
+    }
+
+    // =========================================================================
+    // HELPERS DE CIDADES EXCLUSIVAS & OBSERVAÇÕES
+    // =========================================================================
+    function extrairListaCidades(cidadesRaw) {
+      if (!cidadesRaw) return [];
+      const lista = Array.isArray(cidadesRaw)
+        ? cidadesRaw
+        : String(cidadesRaw).split(/[,;/|]+/);
+
+      const unicas = new Set();
+      lista.forEach(item => {
+        // Remove sufixo de UF se o usuário digitar "CANOAS - RS" ou "CANOAS/RS"
+        const limpa = normalizarTexto(item).replace(/\s*-\s*[A-Z]{2}$/, "").trim();
+        if (limpa) unicas.add(limpa);
+      });
+      return [...unicas];
+    }
+
+    function formatarCidadesExibicao(cidadesRaw) {
+      const lista = extrairListaCidades(cidadesRaw);
+      return lista.join(", ");
+    }
+
+    function ehMotoristaExclusivoCidade(veiculo) {
+      return extrairListaCidades(veiculo && veiculo.cidadesExclusivas).length > 0;
+    }
+
+    // Verifica se TODAS as cidades da DT estão dentro das cidades marcadas para o motorista
+    function dtCompativelComCidadesMotorista(rota, veiculo) {
+      const cidadesMotorista = new Set(extrairListaCidades(veiculo.cidadesExclusivas));
+      if (cidadesMotorista.size === 0) return true;
+      if (!rota.cidades || rota.cidades.length === 0) return false;
+
+      return rota.cidades.every(cid => cidadesMotorista.has(normalizarTexto(cid)));
     }
 
     // =========================================================================
@@ -1789,9 +1912,7 @@
           }
         });
         localStorage.setItem(obterChaveCacheRanking(unidade), JSON.stringify(mapa));
-      } catch (e) {
-        // Ignora erro de quota
-      }
+      } catch (e) {}
     }
 
     function aplicarRankingsSalvos(unidade, listaVeiculos) {
@@ -1815,6 +1936,8 @@
         return {
           ...v,
           tipo: normalizarTipoVeiculo(v.tipo),
+          cidadesExclusivas: formatarCidadesExibicao(v.cidadesExclusivas || v.cidades_exclusivas || ""),
+          observacoes: String(v.observacoes || "").trim(),
           ranking: rank
         };
       });
@@ -1898,9 +2021,7 @@
             })
           });
         }
-      } catch (e) {
-        // Mantido no cache local mesmo offline
-      }
+      } catch (e) {}
     }
 
     function extrairValorCelulaExcelJs(cellValue) {
@@ -2073,7 +2194,7 @@
       }
     }
 
-    // SELETOR DE INDISPONIBILIDADE DE MOTORISTAS (COM #1 a #10 NO TOPO)
+    // SELETOR DE INDISPONIBILIDADE DE MOTORISTAS
     function renderizarSeletorIndisponibilidade() {
       const container = document.getElementById("lista-indisponibilidade");
       const counter = document.getElementById("availability-counter");
@@ -2082,8 +2203,8 @@
 
       const totalIndisp = indisponiveisIds.size;
       const totalDisp = Math.max(0, frotaUnidade.length - totalIndisp);
-      const totalTop10Disp = frotaUnidade.filter(v => ehTop10(v) && !indisponiveisIds.has(String(v.id))).length;
-      counter.textContent = `${totalIndisp} indisponível(is) • ${totalDisp} disp. (${totalTop10Disp} #1–#10)`;
+      const totalExclusivosDisp = frotaUnidade.filter(v => ehMotoristaExclusivoCidade(v) && !indisponiveisIds.has(String(v.id))).length;
+      counter.textContent = `${totalIndisp} indisp. • ${totalDisp} disp. (${totalExclusivosDisp} c/ cidade fixa)`;
 
       if (btnRestaurar) {
         if (totalIndisp > 0) {
@@ -2105,6 +2226,8 @@
             normalizarTexto(v.motorista).includes(termoFiltro) ||
             normalizarTexto(v.placa).includes(termoFiltro) ||
             normalizarTexto(v.tipo).includes(termoFiltro) ||
+            normalizarTexto(v.cidadesExclusivas).includes(termoFiltro) ||
+            normalizarTexto(v.observacoes).includes(termoFiltro) ||
             normalizarTexto(obterEtiquetaRanking(v)).includes(termoFiltro)
           )
         : frotaOrdenada;
@@ -2118,19 +2241,31 @@
         const idStr = String(v.id);
         const isOff = indisponiveisIds.has(idStr);
         const isTop = ehTop10(v);
+        const isCityLocked = ehMotoristaExclusivoCidade(v);
         const capMax = capacidadeComTolerancia(v.capacidade);
-        const badgeHtml = isTop
+
+        const badgeRank = isTop
           ? `<span class="rank-badge mono">${obterEtiquetaRanking(v)}</span>`
           : "";
 
+        const badgeCidade = isCityLocked
+          ? `<span class="city-lock-badge" title="Atende somente: ${escaparHtml(v.cidadesExclusivas)}">📍 ${escaparHtml(v.cidadesExclusivas)}</span>`
+          : "";
+
+        const obsLinha = v.observacoes
+          ? `<span class="obs-line" title="${escaparHtml(v.observacoes)}">⚠️ ${escaparHtml(v.observacoes)}</span>`
+          : "";
+
         return `
-          <div class="driver-toggle ${isTop ? "is-top10" : ""} ${isOff ? "unavailable" : ""}" onclick="alternarIndisponibilidade('${idStr}')">
+          <div class="driver-toggle ${isTop ? "is-top10" : ""} ${isCityLocked ? "is-city-locked" : ""} ${isOff ? "unavailable" : ""}" onclick="alternarIndisponibilidade('${idStr}')">
             <div class="driver-toggle-text">
               <div class="driver-name-line">
-                ${badgeHtml}
-                <b>${v.motorista}</b>
+                ${badgeRank}
+                <b>${escaparHtml(v.motorista)}</b>
+                ${badgeCidade}
               </div>
-              <span class="sub-info mono">${v.placa} • ${v.tipo} (${v.capacidade} cx | máx ${capMax})</span>
+              <span class="sub-info mono">${escaparHtml(v.placa)} • ${escaparHtml(v.tipo)} (${v.capacidade} cx | máx ${capMax})</span>
+              ${obsLinha}
             </div>
             <span class="status-pill ${isOff ? "off" : "ok"}">${isOff ? "INDISPONÍVEL" : "DISPONÍVEL"}</span>
           </div>
@@ -2169,6 +2304,8 @@
       document.getElementById("veiculo-tipo").value = "VAN";
       document.getElementById("veiculo-capacidade").value = "";
       document.getElementById("veiculo-ranking").value = "";
+      document.getElementById("veiculo-cidades").value = "";
+      document.getElementById("veiculo-observacoes").value = "";
       document.getElementById("btn-form-deletar").classList.add("hidden");
       document.getElementById("btn-form-editar-novo").classList.add("hidden");
     }
@@ -2185,6 +2322,8 @@
       document.getElementById("veiculo-tipo").value = normalizarTipoVeiculo(v.tipo);
       document.getElementById("veiculo-capacidade").value = v.capacidade;
       document.getElementById("veiculo-ranking").value = ehTop10(v) ? String(normalizarRanking(v.ranking)) : "";
+      document.getElementById("veiculo-cidades").value = formatarCidadesExibicao(v.cidadesExclusivas);
+      document.getElementById("veiculo-observacoes").value = v.observacoes || "";
 
       document.getElementById("btn-form-deletar").classList.remove("hidden");
       document.getElementById("btn-form-editar-novo").classList.remove("hidden");
@@ -2197,13 +2336,14 @@
       const tipo = normalizarTipoVeiculo(document.getElementById("veiculo-tipo").value);
       const capacidade = Number(document.getElementById("veiculo-capacidade").value);
       const ranking = normalizarRanking(document.getElementById("veiculo-ranking").value);
+      const cidadesExclusivas = formatarCidadesExibicao(document.getElementById("veiculo-cidades").value);
+      const observacoes = document.getElementById("veiculo-observacoes").value.trim();
 
       if (!motorista || !placa || placa.length < 7 || !capacidade || capacidade <= 0) {
         mostrarToast("Preencha motorista, placa (7 caracteres) e caixas.");
         return;
       }
 
-      // Trava de placa duplicada na mesma unidade
       const placaDuplicada = frotaUnidade.find(
         v => String(v.id) !== String(id) && normalizarPlaca(v.placa) === placa
       );
@@ -2221,7 +2361,16 @@
         });
       }
 
-      const veiculoObj = { id, motorista, placa, tipo, capacidade, ranking };
+      const veiculoObj = {
+        id,
+        motorista,
+        placa,
+        tipo,
+        capacidade,
+        ranking,
+        cidadesExclusivas,
+        observacoes
+      };
 
       const mapaAtual = carregarMapaRankingLocal(unidadeAtual);
       if (ranking !== null) {
@@ -2248,7 +2397,7 @@
         });
         const json = await resp.json();
         if (json.status === "success") {
-          mostrarToast(ranking ? `Veículo salvo como #${ranking}!` : "Veículo salvo com sucesso!");
+          mostrarToast(cidadesExclusivas ? `Salvo com trava para: ${cidadesExclusivas}` : "Veículo salvo com sucesso!");
           limparFormularioVeiculo();
           await carregarFrotaDaUnidade();
         } else {
@@ -2297,8 +2446,8 @@
       if (!summaryPill) return;
       const total = frotaUnidade.length;
       const ranqueados = frotaUnidade.filter(ehTop10).length;
-      const filaGeral = Math.max(0, total - ranqueados);
-      summaryPill.textContent = `Total: ${total} • ${ranqueados} Ranqueado(s) • ${filaGeral} Fila Geral`;
+      const exclusivos = frotaUnidade.filter(ehMotoristaExclusivoCidade).length;
+      summaryPill.textContent = `Total: ${total} • ${ranqueados} Ranqueado(s) • ${exclusivos} Cidade Fixa`;
     }
 
     function filtrarVeiculos() {
@@ -2311,6 +2460,8 @@
             normalizarTexto(v.motorista).includes(termo) ||
             normalizarTexto(v.placa).includes(termo) ||
             normalizarTexto(v.tipo).includes(termo) ||
+            normalizarTexto(v.cidadesExclusivas).includes(termo) ||
+            normalizarTexto(v.observacoes).includes(termo) ||
             normalizarTexto(obterEtiquetaRanking(v)).includes(termo)
           )
         : ordenada;
@@ -2330,9 +2481,23 @@
         const isTop = ehTop10(v);
         const rankNum = normalizarRanking(v.ranking);
         const tipoLimpo = normalizarTipoVeiculo(v.tipo);
+        const isCityLocked = ehMotoristaExclusivoCidade(v);
+
         const badgeHtml = isTop
           ? `<span class="rank-badge mono">${obterEtiquetaRanking(v)}</span>`
           : `<span class="fila-geral-badge">Fila Geral</span>`;
+
+        const tagsExtras = [];
+        if (isCityLocked) {
+          tagsExtras.push(`<span class="city-lock-badge">📍 Somente: ${escaparHtml(v.cidadesExclusivas)}</span>`);
+        }
+        if (v.observacoes) {
+          tagsExtras.push(`<span class="obs-badge">⚠️ Obs: ${escaparHtml(v.observacoes)}</span>`);
+        }
+
+        const metaTagsHtml = tagsExtras.length > 0
+          ? `<div class="vehicle-meta-tags">${tagsExtras.join("")}</div>`
+          : "";
 
         const setasTop10 = isTop
           ? `
@@ -2348,10 +2513,11 @@
             <div class="vehicle-info">
               <div class="vehicle-title-row">
                 ${badgeHtml}
-                <span class="plate-badge mono">${v.placa}</span>
-                <strong>${v.motorista}</strong>
+                <span class="plate-badge mono">${escaparHtml(v.placa)}</span>
+                <strong>${escaparHtml(v.motorista)}</strong>
               </div>
-              <span class="vehicle-sub">${tipoLimpo} — Capacidade média: <b class="mono" style="color:#FFFFFF;">${v.capacidade} cx</b> (até <b class="mono" style="color:#FFFFFF;">${capacidadeComTolerancia(v.capacidade)} cx</b> com +5%)</span>
+              <span class="vehicle-sub">${escaparHtml(tipoLimpo)} — Capacidade média: <b class="mono" style="color:#FFFFFF;">${v.capacidade} cx</b> (até <b class="mono" style="color:#FFFFFF;">${capacidadeComTolerancia(v.capacidade)} cx</b> com +5%)</span>
+              ${metaTagsHtml}
             </div>
             <div class="vehicle-item-btns">
               ${setasTop10}
@@ -2369,7 +2535,10 @@
     }
 
     // =========================================================================
-    // MOTOR DE ROTEIRIZAÇÃO AUTOMÁTICA (#1 a #10 PRIMEIRO + TOLERÂNCIA +5% + AJUSTE MANUAL)
+    // MOTOR DE ROTEIRIZAÇÃO AUTOMÁTICA
+    // 1) Motoristas com Cidades Exclusivas (somente nas cidades marcadas)
+    // 2) Motoristas #1 a #10 (Fila Geral)
+    // 3) Demais Motoristas (Fila Geral)
     // =========================================================================
     function processarArquivoExcel(event) {
       const file = event.target.files[0];
@@ -2410,6 +2579,15 @@
       return argb.endsWith("FFFF00") || argb.endsWith("FFF2CC") || argb.endsWith("FFE699") || argb.endsWith("FFEB9C");
     }
 
+    function extrairNomeCidadeCelula(valorRaw) {
+      const limpo = normalizarTexto(valorRaw)
+        .replace(/\s*-\s*[A-Z]{2}$/, "")
+        .replace(/\s*\/\s*[A-Z]{2}$/, "")
+        .trim();
+      if (!limpo || /^\d+$/.test(limpo) || /^TOTAL\b/.test(limpo)) return "";
+      return limpo;
+    }
+
     async function executarRoteirizacaoNoBuffer(buffer, originalFileName, salvarBackup) {
       try {
         const workbookXlsx = XLSX.read(buffer, { type: "array" });
@@ -2425,6 +2603,7 @@
         let headerRowIdx = 0;
         let colDT = -1;
         let colCX = -1;
+        let colCidade = -1;
         let colPlaca = -1;
         let colEntregador = -1;
 
@@ -2438,6 +2617,16 @@
               c.includes("CX CONVERTIDA PARADA") ||
               c.includes("CAIXA CONVERTIDA PARADA") ||
               c.includes("CX CONVERTIDA")
+            );
+            colCidade = row.findIndex(c =>
+              c === "CIDADE" ||
+              c === "MUNICIPIO" ||
+              c === "CIDADE DESTINO" ||
+              c === "MUNICIPIO DESTINO" ||
+              c === "LOCALIDADE" ||
+              c === "DESTINO" ||
+              c.includes("CIDADE") ||
+              c.includes("MUNICIPIO")
             );
             colPlaca = row.findIndex(c => c === "PLACA");
             colEntregador = row.findIndex(c => c === "ENTREGADOR" || c === "MOTORISTA");
@@ -2473,6 +2662,7 @@
           }
 
           const cxVal = parseNumeroPlanilha(row[colCX]);
+          const cidadeVal = colCidade !== -1 ? extrairNomeCidadeCelula(row[colCidade]) : "";
           const cellExcelJs = wsExcelJs ? wsExcelJs.getRow(i + 1).getCell(colCX + 1) : null;
           const linhaTemAmarelo = cellExcelJs ? corEhAmarela(cellExcelJs.fill) : false;
 
@@ -2482,12 +2672,16 @@
                 dt: dtRaw,
                 valoresParada: [],
                 valorResumoRota: null,
-                linhasDT: []
+                linhasDT: [],
+                cidadesSet: new Set()
               });
             }
             const grupo = rotasMap.get(dtRaw);
             grupo.linhasDT.push(i);
             grupo.valoresParada.push(cxVal);
+            if (cidadeVal) {
+              grupo.cidadesSet.add(cidadeVal);
+            }
             ultimaRotaAtiva = grupo;
             continue;
           }
@@ -2519,12 +2713,14 @@
 
           rotasConsolidadas.push({
             dt: grupo.dt,
+            cidades: [...grupo.cidadesSet],
             totalCaixas: Math.round(totalCarga * 100) / 100,
             linhasDT: grupo.linhasDT,
             veiculoAlocado: null
           });
         });
 
+        // Ordena DTs da maior carga para a menor
         rotasConsolidadas.sort((a, b) => b.totalCaixas - a.totalCaixas);
 
         const veiculosDisponiveis = frotaUnidade
@@ -2533,16 +2729,62 @@
 
         const usarTop10 = priorizarTop10Ativo();
 
+        // Separa motoristas com Cidades Exclusivas dos motoristas da Fila Geral
+        // Motoristas exclusivos NUNCA entram no pool geral (rodar SOMENTE nas cidades marcadas)
+        const motoristasExclusivos = ordenarFrotaComTop10(
+          veiculosDisponiveis.filter(ehMotoristaExclusivoCidade),
+          usarTop10
+        );
+
+        const motoristasGerais = veiculosDisponiveis.filter(v => !ehMotoristaExclusivoCidade(v));
+
+        // ---------------------------------------------------------------------
+        // ETAPA 1: ALOCAR DTs EXCLUSIVAS PARA MOTORISTAS COM CIDADE MARCADA
+        // ---------------------------------------------------------------------
+        if (motoristasExclusivos.length > 0 && colCidade === -1) {
+          mostrarToast("Aviso: coluna de Cidade não encontrada na planilha para aplicar exceções.");
+        }
+
+        rotasConsolidadas.forEach(rota => {
+          if (rota.veiculoAlocado || rota.cidades.length === 0) return;
+
+          // 1a) Tenta motorista exclusivo dentro da capacidade base
+          let escolhido = motoristasExclusivos.find(
+            v => !v.usado &&
+                 dtCompativelComCidadesMotorista(rota, v) &&
+                 Number(v.capacidade) >= rota.totalCaixas
+          );
+
+          // 1b) Tenta motorista exclusivo dentro da tolerância (+5%)
+          if (!escolhido) {
+            escolhido = motoristasExclusivos.find(
+              v => !v.usado &&
+                   dtCompativelComCidadesMotorista(rota, v) &&
+                   capacidadeComTolerancia(v.capacidade) >= rota.totalCaixas
+            );
+          }
+
+          if (escolhido) {
+            escolhido.usado = true;
+            rota.veiculoAlocado = escolhido;
+          }
+        });
+
+        // ---------------------------------------------------------------------
+        // ETAPA 2: DISTRIBUIR DTs RESTANTES ENTRE MOTORISTAS GERAIS (SEM TRAVA)
+        // ---------------------------------------------------------------------
         if (usarTop10) {
-          const top10Disponiveis = veiculosDisponiveis
+          const top10Disponiveis = motoristasGerais
             .filter(ehTop10)
             .sort((a, b) => normalizarRanking(a.ranking) - normalizarRanking(b.ranking));
 
-          const filaGeralDisponiveis = veiculosDisponiveis
+          const filaGeralDisponiveis = motoristasGerais
             .filter(v => !ehTop10(v))
             .sort((a, b) => Number(a.capacidade) - Number(b.capacidade));
 
           rotasConsolidadas.forEach(rota => {
+            if (rota.veiculoAlocado) return;
+
             let veiculoIdeal = top10Disponiveis.find(
               v => !v.usado && Number(v.capacidade) >= rota.totalCaixas
             );
@@ -2571,11 +2813,13 @@
             }
           });
         } else {
-          const ordenadosCapacidade = [...veiculosDisponiveis].sort(
+          const ordenadosCapacidade = [...motoristasGerais].sort(
             (a, b) => Number(a.capacidade) - Number(b.capacidade)
           );
 
           rotasConsolidadas.forEach(rota => {
+            if (rota.veiculoAlocado) return;
+
             let veiculoIdeal = ordenadosCapacidade.find(
               v => !v.usado && Number(v.capacidade) >= rota.totalCaixas
             );
@@ -2602,6 +2846,7 @@
           rowsCount: rows.length,
           headerRowIdx,
           colDT,
+          colCidade,
           colPlaca,
           colEntregador,
           rotas: rotasConsolidadas
@@ -2646,7 +2891,11 @@
 
         rotaAlvo.veiculoAlocado = veiculoEscolhido;
 
-        if (rotaAnteriorDesalocada) {
+        const foraCidadeExclusiva = ehMotoristaExclusivoCidade(veiculoEscolhido) && !dtCompativelComCidadesMotorista(rotaAlvo, veiculoEscolhido);
+
+        if (foraCidadeExclusiva) {
+          mostrarToast(`Atenção: ${veiculoEscolhido.motorista} tem cidade exclusiva (${veiculoEscolhido.cidadesExclusivas}).`);
+        } else if (rotaAnteriorDesalocada) {
           mostrarToast(`${veiculoEscolhido.motorista} movido da DT ${rotaAnteriorDesalocada} para a DT ${dtAlvo}.`);
         } else {
           mostrarToast(`DT ${dtAlvo} atribuída para ${veiculoEscolhido.motorista}.`);
@@ -2774,27 +3023,31 @@
         const listaDTs = naoAtendidas.map(r => `DT ${r.dt} (${r.totalCaixas} cx)`).join(", ");
         alertBox.className = "alert-box alert-warning";
         alertBox.innerHTML = `
-          ⚠️ <b>ATENÇÃO ANTES DE BAIXAR:</b> ${naoAtendidas.length} rota(s) estão com <b>PLACA e ENTREGADOR em branco</b>. Você pode selecionar um motorista manualmente na tabela abaixo antes de baixar:<br/>
+          ⚠️ <b>ATENÇÃO ANTES DE BAIXAR:</b> ${naoAtendidas.length} rota(s) estão com <b>PLACA e ENTREGADOR em branco</b> (motoristas com cidade exclusiva não entram nas demais cidades). Você pode ajustar manualmente abaixo se desejar:<br/>
           <span class="mono" style="font-size: 0.84rem; text-decoration: underline;">${listaDTs}</span>
         `;
       } else {
         alertBox.className = "alert-box alert-success";
         alertBox.innerHTML = `
-          ✅ <b>ROTEIRIZAÇÃO CONCLUÍDA:</b> Todas as <b>${rotas.length} rotas (DTs)</b> da unidade <b>${unidadeAtual}</b> estão alocadas (${priorizarTop10Ativo() ? "priorizando o ranking #1 a #10 e " : ""}com tolerância de até +5% de capacidade).
+          ✅ <b>ROTEIRIZAÇÃO CONCLUÍDA:</b> Todas as <b>${rotas.length} rotas (DTs)</b> da unidade <b>${unidadeAtual}</b> estão alocadas respeitando as travas de cidades exclusivas, ranking #1–#10 e tolerância de até +5%.
         `;
       }
 
       tbody.innerHTML = rotas.map(r => {
         const idSelecionado = r.veiculoAlocado ? String(r.veiculoAlocado.id) : "";
+        const cidadesTexto = r.cidades && r.cidades.length > 0
+          ? escaparHtml(r.cidades.join(", "))
+          : `<span style="color: var(--text-dim);">Não informada</span>`;
 
         const opcoesMotoristas = veiculosElegiveis.map(v => {
           const idV = String(v.id);
           const dtEmUso = veiculoParaDT.get(idV);
           const capMax = capacidadeComTolerancia(v.capacidade);
           const prefixoRank = ehTop10(v) ? `[${obterEtiquetaRanking(v)}] ` : "";
+          const sufixoCidade = ehMotoristaExclusivoCidade(v) ? ` [📍 ${v.cidadesExclusivas}]` : "";
           const emOutraDT = dtEmUso && dtEmUso !== r.dt ? ` [em uso DT ${dtEmUso}]` : "";
           const acimaTol = r.totalCaixas > capMax ? " ⚠️" : "";
-          return `<option value="${idV}" ${idV === idSelecionado ? "selected" : ""}>${prefixoRank}${v.motorista} • ${v.capacidade} cx (máx ${capMax})${emOutraDT}${acimaTol}</option>`;
+          return `<option value="${idV}" ${idV === idSelecionado ? "selected" : ""}>${prefixoRank}${escaparHtml(v.motorista)}${escaparHtml(sufixoCidade)} • ${v.capacidade} cx (máx ${capMax})${emOutraDT}${acimaTol}</option>`;
         }).join("");
 
         const selectHtml = `
@@ -2822,12 +3075,25 @@
             ? `<span class="rank-badge mono" style="margin-right: 6px;">${obterEtiquetaRanking(r.veiculoAlocado)}</span>`
             : "";
 
+          const cityLockTag = ehMotoristaExclusivoCidade(r.veiculoAlocado)
+            ? `<div style="margin-top:5px;"><span class="city-lock-badge">📍 Exclusivo: ${escaparHtml(r.veiculoAlocado.cidadesExclusivas)}</span></div>`
+            : "";
+
+          const obsTag = r.veiculoAlocado.observacoes
+            ? `<div style="margin-top:5px;"><span class="obs-badge">⚠️ ${escaparHtml(r.veiculoAlocado.observacoes)}</span></div>`
+            : "";
+
           return `
             <tr>
-              <td class="mono"><b>${r.dt}</b></td>
+              <td class="mono"><b>${escaparHtml(r.dt)}</b></td>
+              <td style="white-space: normal; max-width: 220px;">${cidadesTexto}</td>
               <td class="mono"><b>${r.totalCaixas} cx</b></td>
               <td><span class="plate-badge mono">${normalizarPlaca(r.veiculoAlocado.placa)}</span></td>
-              <td>${rankTag}${selectHtml}</td>
+              <td style="white-space: normal;">
+                <div>${rankTag}${selectHtml}</div>
+                ${cityLockTag}
+                ${obsTag}
+              </td>
               <td class="mono">${capBase} cx <span style="color: var(--text-muted);">(máx ${capMax})</span></td>
               <td>${statusBadge}</td>
             </tr>
@@ -2835,7 +3101,8 @@
         } else {
           return `
             <tr>
-              <td class="mono"><b>${r.dt}</b></td>
+              <td class="mono"><b>${escaparHtml(r.dt)}</b></td>
+              <td style="white-space: normal; max-width: 220px;">${cidadesTexto}</td>
               <td class="mono"><b>${r.totalCaixas} cx</b></td>
               <td style="color: var(--text-muted);"><i>EM BRANCO</i></td>
               <td>${selectHtml}</td>
@@ -2888,9 +3155,7 @@
             fileBase64: wbBase64
           })
         });
-      } catch (e) {
-        // Backup silencioso no Drive não interrompe o download do usuário
-      }
+      } catch (e) {}
     }
   </script>
 </body>
