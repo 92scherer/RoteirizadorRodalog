@@ -1550,7 +1550,7 @@
           </div>
 
           <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 12px;">
-            Motoristas com <b style="color: var(--orange-bright);">Cidades Exclusivas</b> rodam <b style="color: #FFFFFF;">somente nas cidades marcadas</b> (mesmo se forem #1–#10). Toque nos motoristas que <b style="color: #FFFFFF;">não vão rodar hoje</b>:
+            Motoristas com <b style="color: var(--orange-bright);">Cidades Exclusivas</b> têm prioridade máxima nas cidades marcadas e não rodam fora delas. Toque nos motoristas que <b style="color: #FFFFFF;">não vão rodar hoje</b>:
           </p>
 
           <div class="mini-filter-wrap">
@@ -1576,7 +1576,7 @@
             <strong id="upload-title-text" style="font-size: 1.02rem; color: #FFFFFF;">Toque ou arraste o arquivo Excel (.xlsx / .xls)</strong>
             <span id="loaded-file-badge" class="loaded-file-pill hidden"></span>
             <span style="font-size: 0.84rem; color: var(--text-muted); max-width: 650px;">
-              Aloca primeiro <b style="color: var(--orange-bright);">Motoristas Exclusivos por Cidade</b>, depois <b style="color: #FFFFFF;">#1 a #10 Gerais</b> e <b style="color: #FFFFFF;">Fila Geral</b> com tolerância de <b style="color: #FFFFFF;">+5%</b>
+              Aloca primeiro <b style="color: var(--orange-bright);">Motoristas Exclusivos por Cidade</b>, depois ajusta o <b style="color: #FFFFFF;">porte ideal do veículo</b> priorizando <b style="color: #FFFFFF;">#1 a #10</b> e <b style="color: #FFFFFF;">Fila Geral</b> (+5% tolerância)
             </span>
             <input type="file" id="excel-input" accept=".xlsx,.xls,.csv" onchange="processarArquivoExcel(event)" />
           </label>
@@ -1681,7 +1681,7 @@
           <div class="form-group full-span">
             <label for="veiculo-cidades">Cidades Exclusivas (Trava de Região — Opcional)</label>
             <input type="text" id="veiculo-cidades" placeholder="EX: CANOAS, ESTEIO, SAPUCAIA DO SUL (Deixe em branco para atender qualquer cidade)" style="text-transform: uppercase;" />
-            <span class="form-hint">Se preenchido, este motorista será escalado <b>somente</b> em DTs dessas cidades (mesmo sem lotar e mesmo se estiver no ranking #1–#10). Separe múltiplas cidades por vírgula.</span>
+            <span class="form-hint">Se preenchido, este motorista terá prioridade nas DTs dessas cidades e não rodará em outras cidades. Separe múltiplas cidades por vírgula.</span>
           </div>
 
           <div class="form-group full-span">
@@ -1735,6 +1735,10 @@
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxuvijz7lYyy8__KKraqVdqddkC9p0rxThqAYm7bV85XzEmCHjFtZ5lJpwLhuRxzWMJbQ/exec";
     const TOLERANCIA_CAPACIDADE = 1.05;
+
+    // Aproveitamento mínimo desejado para não colocar caminhão gigante em carga muito pequena
+    // (Ex: Truck de 800 cx só entra se a carga tiver pelo menos 440 cx; abaixo disso busca Van/VUC/3/4)
+    const OCUPACAO_MINIMA_PORTE = 0.55;
 
     let unidadeAtual = "";
     let frotaUnidade = [];
@@ -1843,7 +1847,10 @@
 
       const unicas = new Set();
       lista.forEach(item => {
-        const limpa = normalizarTexto(item).replace(/\s*-\s*[A-Z]{2}$/, "").trim();
+        const limpa = normalizarTexto(item)
+          .replace(/\s*-\s*[A-Z]{2}$/, "")
+          .replace(/\s*\/\s*[A-Z]{2}$/, "")
+          .trim();
         if (limpa) unicas.add(limpa);
       });
       return [...unicas];
@@ -2581,7 +2588,12 @@
     }
 
     // =========================================================================
-    // MOTOR DE ROTEIRIZAÇÃO AUTOMÁTICA
+    // MOTOR DE ROTEIRIZAÇÃO INTELIGENTE:
+    // 1) Prioridade Absoluta: Motoristas com Cidades Exclusivas nas DTs daquelas cidades
+    //    (escolhendo o menor veículo exclusivo compatível com a carga).
+    // 2) Best-Fit (melhor porte) dentro do Ranking #1 a #10:
+    //    Não queima caminhão gigante em carga pequena (mín. 55% de ocupação).
+    // 3) Best-Fit (melhor porte) na Fila Geral.
     // =========================================================================
     function processarArquivoExcel(event) {
       const file = event.target.files[0];
@@ -2622,13 +2634,65 @@
       return argb.endsWith("FFFF00") || argb.endsWith("FFF2CC") || argb.endsWith("FFE699") || argb.endsWith("FFEB9C");
     }
 
-    function extrairNomeCidadeCelula(valorRaw) {
-      const limpo = normalizarTexto(valorRaw)
-        .replace(/\s*-\s*[A-Z]{2}$/, "")
-        .replace(/\s*\/\s*[A-Z]{2}$/, "")
-        .trim();
-      if (!limpo || /^\d+$/.test(limpo) || /^TOTAL\b/.test(limpo)) return "";
-      return limpo;
+    function extrairCidadesDaCelulaExcel(valorRaw) {
+      const texto = String(valorRaw || "").trim();
+      if (!texto || /^\d+$/.test(texto) || /^TOTAL\b/i.test(texto)) return [];
+
+      return texto
+        .split(/[,;/|]+/)
+        .map(parte =>
+          normalizarTexto(parte)
+            .replace(/\s*-\s*[A-Z]{2}$/, "")
+            .trim()
+        )
+        .filter(c => c && !/^\d+$/.test(c) && !/^TOTAL\b/.test(c));
+    }
+
+    function escolherMelhorVeiculoPorPorte(candidatos, totalCaixas, exigirOcupacaoMinima = false, ordenarPorRankingPrimeiro = false) {
+      const elegiveisBase = candidatos.filter(v => !v.usado && Number(v.capacidade) >= totalCaixas);
+      const elegiveisTol = candidatos.filter(
+        v => !v.usado &&
+             Number(v.capacidade) < totalCaixas &&
+             capacidadeComTolerancia(v.capacidade) >= totalCaixas
+      );
+
+      const filtrarOcupacao = lista => {
+        if (!exigirOcupacaoMinima) return lista;
+        return lista.filter(v => {
+          const cap = Number(v.capacidade) || 1;
+          return (totalCaixas / cap) >= OCUPACAO_MINIMA_PORTE;
+        });
+      };
+
+      const ordenarCandidatos = lista => {
+        return [...lista].sort((a, b) => {
+          const capA = Number(a.capacidade);
+          const capB = Number(b.capacidade);
+          if (ordenarPorRankingPrimeiro) {
+            const rankA = normalizarRanking(a.ranking) ?? 999;
+            const rankB = normalizarRanking(b.ranking) ?? 999;
+            // Se ambos atendem bem ao porte (diferença <= 120 cx), respeita a ordem #1 -> #10;
+            // se um é muito maior que o outro, prefere o menor porte adequado.
+            if (Math.abs(capA - capB) <= 120 && rankA !== rankB) {
+              return rankA - rankB;
+            }
+          }
+          if (capA !== capB) return capA - capB;
+          const rankA = normalizarRanking(a.ranking) ?? 999;
+          const rankB = normalizarRanking(b.ranking) ?? 999;
+          return rankA - rankB;
+        });
+      };
+
+      // 1. Tenta veículos dentro da capacidade normal (sem tolerância) com bom aproveitamento
+      const baseFiltrados = ordenarCandidatos(filtrarOcupacao(elegiveisBase));
+      if (baseFiltrados.length > 0) return baseFiltrados[0];
+
+      // 2. Tenta veículos usando até +5% de tolerância (sempre bem aproveitados, > 95% de ocupação)
+      const tolOrdenados = ordenarCandidatos(elegiveisTol);
+      if (tolOrdenados.length > 0) return tolOrdenados[0];
+
+      return null;
     }
 
     async function executarRoteirizacaoNoBuffer(buffer, originalFileName, salvarBackup) {
@@ -2665,12 +2729,12 @@
               c === "CIDADE" ||
               c === "MUNICIPIO" ||
               c === "CID" ||
-              c === "CIDADE DESTINO" ||
-              c === "MUNICIPIO DESTINO" ||
-              c === "LOCALIDADE" ||
+              c === "PRACA" ||
               c === "DESTINO" ||
+              c === "LOCALIDADE" ||
               c.includes("CIDADE") ||
-              c.includes("MUNICIPIO")
+              c.includes("MUNICIPIO") ||
+              c.includes("DESTINO")
             );
             colPlaca = row.findIndex(c => c === "PLACA");
             colEntregador = row.findIndex(c => c === "ENTREGADOR" || c === "MOTORISTA");
@@ -2706,7 +2770,7 @@
           }
 
           const cxVal = parseNumeroPlanilha(row[colCX]);
-          const cidadeVal = colCidade !== -1 ? extrairNomeCidadeCelula(row[colCidade]) : "";
+          const cidadesLinha = colCidade !== -1 ? extrairCidadesDaCelulaExcel(row[colCidade]) : [];
           const cellExcelJs = wsExcelJs ? wsExcelJs.getRow(i + 1).getCell(colCX + 1) : null;
           const linhaTemAmarelo = cellExcelJs ? corEhAmarela(cellExcelJs.fill) : false;
 
@@ -2723,9 +2787,7 @@
             const grupo = rotasMap.get(dtRaw);
             grupo.linhasDT.push(i);
             grupo.valoresParada.push(cxVal);
-            if (cidadeVal) {
-              grupo.cidadesSet.add(cidadeVal);
-            }
+            cidadesLinha.forEach(c => grupo.cidadesSet.add(c));
             ultimaRotaAtiva = grupo;
             continue;
           }
@@ -2772,33 +2834,33 @@
 
         const usarTop10 = priorizarTop10Ativo();
 
-        const motoristasExclusivos = ordenarFrotaComTop10(
-          veiculosDisponiveis.filter(v => ehMotoristaExclusivoCidade(v)),
-          usarTop10
-        );
-
+        // Separa motoristas exclusivos de cidade vs motoristas gerais
+        const motoristasExclusivos = veiculosDisponiveis.filter(v => ehMotoristaExclusivoCidade(v));
         const motoristasGerais = veiculosDisponiveis.filter(v => !ehMotoristaExclusivoCidade(v));
 
         if (motoristasExclusivos.length > 0 && colCidade === -1) {
           mostrarToast("Aviso: coluna de Cidade não encontrada na planilha para aplicar exceções.");
         }
 
+        // ---------------------------------------------------------------------
+        // ETAPA 1: PRIORIDADE MÁXIMA — MOTORISTAS COM CIDADES EXCLUSIVAS
+        // Para cada DT que contenha cidade exclusiva, aloca o menor veículo exclusivo compatível.
+        // ---------------------------------------------------------------------
         rotasConsolidadas.forEach(rota => {
           if (rota.veiculoAlocado || rota.cidades.length === 0) return;
 
-          let escolhido = motoristasExclusivos.find(
-            v => !v.usado &&
-                 dtCompativelComCidadesMotorista(rota, v) &&
-                 Number(v.capacidade) >= rota.totalCaixas
+          const compativeisCidade = motoristasExclusivos.filter(
+            v => !v.usado && dtCompativelComCidadesMotorista(rota, v)
           );
 
-          if (!escolhido) {
-            escolhido = motoristasExclusivos.find(
-              v => !v.usado &&
-                   dtCompativelComCidadesMotorista(rota, v) &&
-                   capacidadeComTolerancia(v.capacidade) >= rota.totalCaixas
-            );
-          }
+          if (compativeisCidade.length === 0) return;
+
+          const escolhido = escolherMelhorVeiculoPorPorte(
+            compativeisCidade,
+            rota.totalCaixas,
+            false,
+            usarTop10
+          );
 
           if (escolhido) {
             escolhido.usado = true;
@@ -2806,24 +2868,44 @@
           }
         });
 
+        // ---------------------------------------------------------------------
+        // ETAPA 2: MOTORISTAS GERAIS (COM BEST-FIT DE CAPACIDADE + RANKING #1-#10)
+        // Evita colocar caminhão grande (#1 Truck) em rota com poucas caixas.
+        // ---------------------------------------------------------------------
         const top10Gerais = usarTop10
-          ? motoristasGerais
-              .filter(v => ehTop10(v) && !ehMotoristaExclusivoCidade(v))
-              .sort((a, b) => normalizarRanking(a.ranking) - normalizarRanking(b.ranking))
+          ? motoristasGerais.filter(v => ehTop10(v))
           : [];
 
-        const demaisGerais = motoristasGerais
-          .filter(v => (!usarTop10 || !ehTop10(v)) && !ehMotoristaExclusivoCidade(v))
-          .sort((a, b) => Number(a.capacidade) - Number(b.capacidade));
+        const demaisGerais = motoristasGerais.filter(v => !usarTop10 || !ehTop10(v));
 
         rotasConsolidadas.forEach(rota => {
           if (rota.veiculoAlocado) return;
 
-          let veiculoIdeal =
-            top10Gerais.find(v => !v.usado && Number(v.capacidade) >= rota.totalCaixas) ||
-            top10Gerais.find(v => !v.usado && capacidadeComTolerancia(v.capacidade) >= rota.totalCaixas) ||
-            demaisGerais.find(v => !v.usado && Number(v.capacidade) >= rota.totalCaixas) ||
-            demaisGerais.find(v => !v.usado && capacidadeComTolerancia(v.capacidade) >= rota.totalCaixas);
+          // Passo 2A: Busca no #1-#10 um veículo cujo porte combine com a carga (>= 55% ocupado)
+          let veiculoIdeal = escolherMelhorVeiculoPorPorte(
+            top10Gerais,
+            rota.totalCaixas,
+            true,
+            true
+          );
+
+          // Passo 2B: Busca na Fila Geral um veículo do porte ideal (>= 55% ocupado)
+          if (!veiculoIdeal) {
+            veiculoIdeal = escolherMelhorVeiculoPorPorte(
+              demaisGerais,
+              rota.totalCaixas,
+              true,
+              false
+            );
+          }
+
+          // Passo 2C (Fallback): Se só sobraram veículos maiores, pega o menor possível
+          // (ainda dando preferência ao #1-#10 antes da fila geral)
+          if (!veiculoIdeal) {
+            veiculoIdeal =
+              escolherMelhorVeiculoPorPorte(top10Gerais, rota.totalCaixas, false, true) ||
+              escolherMelhorVeiculoPorPorte(demaisGerais, rota.totalCaixas, false, false);
+          }
 
           if (veiculoIdeal) {
             veiculoIdeal.usado = true;
@@ -3023,7 +3105,7 @@
       } else {
         alertBox.className = "alert-box alert-success";
         alertBox.innerHTML = `
-          ✅ <b>ROTEIRIZAÇÃO CONCLUÍDA:</b> Todas as <b>${rotas.length} rotas (DTs)</b> da unidade <b>${unidadeAtual}</b> estão alocadas respeitando as travas de cidades exclusivas, ranking #1–#10 e tolerância de até +5%.
+          ✅ <b>ROTEIRIZAÇÃO CONCLUÍDA:</b> Todas as <b>${rotas.length} rotas (DTs)</b> da unidade <b>${unidadeAtual}</b> estão alocadas respeitando as travas de cidades exclusivas, porte ideal do veículo e ranking #1–#10.
         `;
       }
 
