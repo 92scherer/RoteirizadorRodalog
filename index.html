@@ -1543,7 +1543,7 @@
           </div>
 
           <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 12px;">
-            Motoristas com <b style="color: #7DD3FC;">Cidades Exclusivas</b> rodam <b style="color: #FFFFFF;">somente nas cidades marcadas</b>. Toque nos motoristas que <b style="color: #FFFFFF;">não vão rodar hoje</b>:
+            Motoristas com <b style="color: #7DD3FC;">Cidades Exclusivas</b> rodam <b style="color: #FFFFFF;">somente nas cidades marcadas</b> (mesmo se forem #1–#10). Toque nos motoristas que <b style="color: #FFFFFF;">não vão rodar hoje</b>:
           </p>
 
           <div class="mini-filter-wrap">
@@ -1569,7 +1569,7 @@
             <strong id="upload-title-text" style="font-size: 1.02rem; color: #FFFFFF;">Toque ou arraste o arquivo Excel (.xlsx / .xls)</strong>
             <span id="loaded-file-badge" class="loaded-file-pill hidden"></span>
             <span style="font-size: 0.84rem; color: var(--text-muted); max-width: 650px;">
-              Aloca primeiro <b style="color: #7DD3FC;">Motoristas Exclusivos por Cidade</b>, depois <b style="color: #FFFFFF;">#1 a #10</b> e <b style="color: #FFFFFF;">Fila Geral</b> com tolerância de <b style="color: #FFFFFF;">+5%</b>
+              Aloca primeiro <b style="color: #7DD3FC;">Motoristas Exclusivos por Cidade</b>, depois <b style="color: #FFFFFF;">#1 a #10 Gerais</b> e <b style="color: #FFFFFF;">Fila Geral</b> com tolerância de <b style="color: #FFFFFF;">+5%</b>
             </span>
             <input type="file" id="excel-input" accept=".xlsx,.xls,.csv" onchange="processarArquivoExcel(event)" />
           </label>
@@ -1674,7 +1674,7 @@
           <div class="form-group full-span">
             <label for="veiculo-cidades">Cidades Exclusivas (Trava de Região — Opcional)</label>
             <input type="text" id="veiculo-cidades" placeholder="EX: CANOAS, ESTEIO, SAPUCAIA DO SUL (Deixe em branco para atender qualquer cidade)" style="text-transform: uppercase;" />
-            <span class="form-hint">Se preenchido, este motorista será escalado <b>somente</b> em DTs dessas cidades (mesmo sem lotar) e não entrará nas demais rotas. Separe múltiplas cidades por vírgula.</span>
+            <span class="form-hint">Se preenchido, este motorista será escalado <b>somente</b> em DTs dessas cidades (mesmo sem lotar e mesmo se estiver no ranking #1–#10). Separe múltiplas cidades por vírgula.</span>
           </div>
 
           <div class="form-group full-span">
@@ -1705,7 +1705,7 @@
             <span class="panel-title-icon"><i data-lucide="search" size="18"></i></span>
             <span>Frota Cadastrada &amp; Ranking #1 a #10</span>
           </div>
-          <span id="fleet-summary-pill" class="availability-summary mono">Total: 0 • 0 Ranqueados • 0 Fila Geral</span>
+          <span id="fleet-summary-pill" class="availability-summary mono">Total: 0 • 0 Ranqueados • 0 Cidade Fixa</span>
         </div>
 
         <div class="search-box">
@@ -1839,7 +1839,6 @@
 
       const unicas = new Set();
       lista.forEach(item => {
-        // Remove sufixo de UF se o usuário digitar "CANOAS - RS" ou "CANOAS/RS"
         const limpa = normalizarTexto(item).replace(/\s*-\s*[A-Z]{2}$/, "").trim();
         if (limpa) unicas.add(limpa);
       });
@@ -1852,20 +1851,19 @@
     }
 
     function ehMotoristaExclusivoCidade(veiculo) {
-      return extrairListaCidades(veiculo && veiculo.cidadesExclusivas).length > 0;
+      return extrairListaCidades(veiculo && (veiculo.cidadesExclusivas || veiculo.cidades_exclusivas)).length > 0;
     }
 
-    // Verifica se TODAS as cidades da DT estão dentro das cidades marcadas para o motorista
     function dtCompativelComCidadesMotorista(rota, veiculo) {
-      const cidadesMotorista = new Set(extrairListaCidades(veiculo.cidadesExclusivas));
+      const cidadesMotorista = new Set(extrairListaCidades(veiculo.cidadesExclusivas || veiculo.cidades_exclusivas));
       if (cidadesMotorista.size === 0) return true;
       if (!rota.cidades || rota.cidades.length === 0) return false;
 
-      return rota.cidades.every(cid => cidadesMotorista.has(normalizarTexto(cid)));
+      return rota.cidades.some(cid => cidadesMotorista.has(normalizarTexto(cid)));
     }
 
     // =========================================================================
-    // HELPERS DO RANKING (#1 a #10 = Prioritário | vazio/null = Fila Geral)
+    // HELPERS DO RANKING (#1 a #10) E CACHE LOCAL BLINDADO (RANKING + CIDADES + OBS)
     // =========================================================================
     function normalizarRanking(valor) {
       if (valor === null || valor === undefined || valor === "") return null;
@@ -1883,49 +1881,70 @@
       return r !== null ? `#${r}` : "Fila Geral";
     }
 
-    function obterChaveCacheRanking(unidade) {
-      return `rodalog_top10_map_${unidade}`;
+    function obterChaveCacheExtras(unidade) {
+      return `rodalog_extras_map_${unidade}`;
     }
 
-    function carregarMapaRankingLocal(unidade) {
+    function carregarMapaExtrasLocal(unidade) {
       try {
-        const raw = localStorage.getItem(obterChaveCacheRanking(unidade));
-        return raw ? JSON.parse(raw) : {};
+        const raw = localStorage.getItem(obterChaveCacheExtras(unidade));
+        if (raw) return JSON.parse(raw);
+
+        // Migração automática do formato antigo de cache se existir
+        const legado = localStorage.getItem(`rodalog_top10_map_${unidade}`);
+        if (legado) {
+          const parsedLegado = JSON.parse(legado);
+          const convertido = {};
+          Object.keys(parsedLegado).forEach(k => {
+            convertido[k] = { ranking: parsedLegado[k], cidadesExclusivas: "", observacoes: "" };
+          });
+          return convertido;
+        }
+        return {};
       } catch (e) {
         return {};
       }
     }
 
-    function salvarMapaRankingLocal(unidade, listaVeiculos) {
+    function salvarMapaExtrasLocal(unidade, listaVeiculos) {
       try {
         const mapa = {};
         (listaVeiculos || []).forEach(v => {
           const r = normalizarRanking(v.ranking);
-          if (r !== null) {
+          const cid = formatarCidadesExibicao(v.cidadesExclusivas || v.cidades_exclusivas || "");
+          const obs = String(v.observacoes || "").trim();
+
+          if (r !== null || cid || obs) {
+            const dados = { ranking: r, cidadesExclusivas: cid, observacoes: obs };
             if (v.id !== undefined && v.id !== null && String(v.id) !== "") {
-              mapa[`id:${String(v.id)}`] = r;
+              mapa[`id:${String(v.id)}`] = dados;
             }
             const p = normalizarPlaca(v.placa);
             if (p) {
-              mapa[`placa:${p}`] = r;
+              mapa[`placa:${p}`] = dados;
             }
           }
         });
-        localStorage.setItem(obterChaveCacheRanking(unidade), JSON.stringify(mapa));
+        localStorage.setItem(obterChaveCacheExtras(unidade), JSON.stringify(mapa));
       } catch (e) {}
     }
 
     function aplicarRankingsSalvos(unidade, listaVeiculos) {
-      const mapaLocal = carregarMapaRankingLocal(unidade);
+      const mapaLocal = carregarMapaExtrasLocal(unidade);
       const posicoesOcupadas = new Set();
 
       return (listaVeiculos || []).map(v => {
-        let rank = normalizarRanking(v.ranking);
-        if (rank === null) {
-          const porId = mapaLocal[`id:${String(v.id)}`];
-          const porPlaca = mapaLocal[`placa:${normalizarPlaca(v.placa)}`];
-          rank = normalizarRanking(porId !== undefined ? porId : porPlaca);
-        }
+        const extraLocal =
+          mapaLocal[`id:${String(v.id)}`] ||
+          mapaLocal[`placa:${normalizarPlaca(v.placa)}`] ||
+          {};
+
+        let rank = normalizarRanking(
+          v.ranking !== undefined && v.ranking !== null && v.ranking !== ""
+            ? v.ranking
+            : extraLocal.ranking
+        );
+
         if (rank !== null) {
           if (posicoesOcupadas.has(rank)) {
             rank = null;
@@ -1933,11 +1952,15 @@
             posicoesOcupadas.add(rank);
           }
         }
+
+        const cidadesRaw = v.cidadesExclusivas || v.cidades_exclusivas || extraLocal.cidadesExclusivas || "";
+        const obsRaw = v.observacoes || extraLocal.observacoes || "";
+
         return {
           ...v,
           tipo: normalizarTipoVeiculo(v.tipo),
-          cidadesExclusivas: formatarCidadesExibicao(v.cidadesExclusivas || v.cidades_exclusivas || ""),
-          observacoes: String(v.observacoes || "").trim(),
+          cidadesExclusivas: formatarCidadesExibicao(cidadesRaw),
+          observacoes: String(obsRaw).trim(),
           ranking: rank
         };
       });
@@ -1996,7 +2019,7 @@
       }
       atual.ranking = novoRank;
 
-      salvarMapaRankingLocal(unidadeAtual, frotaUnidade);
+      salvarMapaExtrasLocal(unidadeAtual, frotaUnidade);
       localStorage.setItem(`rodalog_${unidadeAtual}`, JSON.stringify(frotaUnidade));
       filtrarVeiculos();
       renderizarSeletorIndisponibilidade();
@@ -2175,7 +2198,7 @@
         const json = await resp.json();
         if (json.status === "success") {
           frotaUnidade = aplicarRankingsSalvos(unidadeAtual, json.veiculos || []);
-          salvarMapaRankingLocal(unidadeAtual, frotaUnidade);
+          salvarMapaExtrasLocal(unidadeAtual, frotaUnidade);
           const idsValidos = new Set(frotaUnidade.map(v => String(v.id)));
           indisponiveisIds = new Set([...indisponiveisIds].filter(id => idsValidos.has(id)));
           localStorage.setItem(`rodalog_${unidadeAtual}`, JSON.stringify(frotaUnidade));
@@ -2372,18 +2395,19 @@
         observacoes
       };
 
-      const mapaAtual = carregarMapaRankingLocal(unidadeAtual);
+      // Atualiza imediatamente no cache local blindado
+      const mapaAtual = carregarMapaExtrasLocal(unidadeAtual);
       if (ranking !== null) {
         Object.keys(mapaAtual).forEach(k => {
-          if (mapaAtual[k] === ranking) delete mapaAtual[k];
+          if (mapaAtual[k] && mapaAtual[k].ranking === ranking) {
+            mapaAtual[k].ranking = null;
+          }
         });
-        if (id) mapaAtual[`id:${id}`] = ranking;
-        mapaAtual[`placa:${placa}`] = ranking;
-      } else {
-        if (id) delete mapaAtual[`id:${id}`];
-        delete mapaAtual[`placa:${placa}`];
       }
-      localStorage.setItem(obterChaveCacheRanking(unidadeAtual), JSON.stringify(mapaAtual));
+      const dadosExtras = { ranking, cidadesExclusivas, observacoes };
+      if (id) mapaAtual[`id:${id}`] = dadosExtras;
+      mapaAtual[`placa:${placa}`] = dadosExtras;
+      localStorage.setItem(obterChaveCacheExtras(unidadeAtual), JSON.stringify(mapaAtual));
 
       try {
         mostrarToast("Salvando no Google Drive...");
@@ -2397,6 +2421,10 @@
         });
         const json = await resp.json();
         if (json.status === "success") {
+          if (json.id) {
+            mapaAtual[`id:${String(json.id)}`] = dadosExtras;
+            localStorage.setItem(obterChaveCacheExtras(unidadeAtual), JSON.stringify(mapaAtual));
+          }
           mostrarToast(cidadesExclusivas ? `Salvo com trava para: ${cidadesExclusivas}` : "Veículo salvo com sucesso!");
           limparFormularioVeiculo();
           await carregarFrotaDaUnidade();
@@ -2537,8 +2565,8 @@
     // =========================================================================
     // MOTOR DE ROTEIRIZAÇÃO AUTOMÁTICA
     // 1) Motoristas com Cidades Exclusivas (somente nas cidades marcadas)
-    // 2) Motoristas #1 a #10 (Fila Geral)
-    // 3) Demais Motoristas (Fila Geral)
+    // 2) Motoristas #1 a #10 SEM cidade exclusiva (Fila Geral Prioritária)
+    // 3) Demais Motoristas SEM cidade exclusiva (Fila Geral)
     // =========================================================================
     function processarArquivoExcel(event) {
       const file = event.target.files[0];
@@ -2621,6 +2649,7 @@
             colCidade = row.findIndex(c =>
               c === "CIDADE" ||
               c === "MUNICIPIO" ||
+              c === "CID" ||
               c === "CIDADE DESTINO" ||
               c === "MUNICIPIO DESTINO" ||
               c === "LOCALIDADE" ||
@@ -2720,7 +2749,6 @@
           });
         });
 
-        // Ordena DTs da maior carga para a menor
         rotasConsolidadas.sort((a, b) => b.totalCaixas - a.totalCaixas);
 
         const veiculosDisponiveis = frotaUnidade
@@ -2729,17 +2757,17 @@
 
         const usarTop10 = priorizarTop10Ativo();
 
-        // Separa motoristas com Cidades Exclusivas dos motoristas da Fila Geral
-        // Motoristas exclusivos NUNCA entram no pool geral (rodar SOMENTE nas cidades marcadas)
+        // TRAVA ABSOLUTA: Motoristas com cidade exclusiva NUNCA entram no pool geral,
+        // mesmo que sejam #1 a #10 ou não lotem o caminhão.
         const motoristasExclusivos = ordenarFrotaComTop10(
-          veiculosDisponiveis.filter(ehMotoristaExclusivoCidade),
+          veiculosDisponiveis.filter(v => ehMotoristaExclusivoCidade(v)),
           usarTop10
         );
 
         const motoristasGerais = veiculosDisponiveis.filter(v => !ehMotoristaExclusivoCidade(v));
 
         // ---------------------------------------------------------------------
-        // ETAPA 1: ALOCAR DTs EXCLUSIVAS PARA MOTORISTAS COM CIDADE MARCADA
+        // ETAPA 1: ALOCAR DTs PARA MOTORISTAS COM CIDADES EXCLUSIVAS
         // ---------------------------------------------------------------------
         if (motoristasExclusivos.length > 0 && colCidade === -1) {
           mostrarToast("Aviso: coluna de Cidade não encontrada na planilha para aplicar exceções.");
@@ -2748,14 +2776,12 @@
         rotasConsolidadas.forEach(rota => {
           if (rota.veiculoAlocado || rota.cidades.length === 0) return;
 
-          // 1a) Tenta motorista exclusivo dentro da capacidade base
           let escolhido = motoristasExclusivos.find(
             v => !v.usado &&
                  dtCompativelComCidadesMotorista(rota, v) &&
                  Number(v.capacidade) >= rota.totalCaixas
           );
 
-          // 1b) Tenta motorista exclusivo dentro da tolerância (+5%)
           if (!escolhido) {
             escolhido = motoristasExclusivos.find(
               v => !v.usado &&
@@ -2771,71 +2797,32 @@
         });
 
         // ---------------------------------------------------------------------
-        // ETAPA 2: DISTRIBUIR DTs RESTANTES ENTRE MOTORISTAS GERAIS (SEM TRAVA)
+        // ETAPA 2: DISTRIBUIR DTs RESTANTES APENAS ENTRE MOTORISTAS SEM TRAVA
         // ---------------------------------------------------------------------
-        if (usarTop10) {
-          const top10Disponiveis = motoristasGerais
-            .filter(ehTop10)
-            .sort((a, b) => normalizarRanking(a.ranking) - normalizarRanking(b.ranking));
+        const top10Gerais = usarTop10
+          ? motoristasGerais
+              .filter(v => ehTop10(v) && !ehMotoristaExclusivoCidade(v))
+              .sort((a, b) => normalizarRanking(a.ranking) - normalizarRanking(b.ranking))
+          : [];
 
-          const filaGeralDisponiveis = motoristasGerais
-            .filter(v => !ehTop10(v))
-            .sort((a, b) => Number(a.capacidade) - Number(b.capacidade));
+        const demaisGerais = motoristasGerais
+          .filter(v => (!usarTop10 || !ehTop10(v)) && !ehMotoristaExclusivoCidade(v))
+          .sort((a, b) => Number(a.capacidade) - Number(b.capacidade));
 
-          rotasConsolidadas.forEach(rota => {
-            if (rota.veiculoAlocado) return;
+        rotasConsolidadas.forEach(rota => {
+          if (rota.veiculoAlocado) return;
 
-            let veiculoIdeal = top10Disponiveis.find(
-              v => !v.usado && Number(v.capacidade) >= rota.totalCaixas
-            );
+          let veiculoIdeal =
+            top10Gerais.find(v => !v.usado && Number(v.capacidade) >= rota.totalCaixas) ||
+            top10Gerais.find(v => !v.usado && capacidadeComTolerancia(v.capacidade) >= rota.totalCaixas) ||
+            demaisGerais.find(v => !v.usado && Number(v.capacidade) >= rota.totalCaixas) ||
+            demaisGerais.find(v => !v.usado && capacidadeComTolerancia(v.capacidade) >= rota.totalCaixas);
 
-            if (!veiculoIdeal) {
-              veiculoIdeal = top10Disponiveis.find(
-                v => !v.usado && capacidadeComTolerancia(v.capacidade) >= rota.totalCaixas
-              );
-            }
-
-            if (!veiculoIdeal) {
-              veiculoIdeal = filaGeralDisponiveis.find(
-                v => !v.usado && Number(v.capacidade) >= rota.totalCaixas
-              );
-            }
-
-            if (!veiculoIdeal) {
-              veiculoIdeal = filaGeralDisponiveis.find(
-                v => !v.usado && capacidadeComTolerancia(v.capacidade) >= rota.totalCaixas
-              );
-            }
-
-            if (veiculoIdeal) {
-              veiculoIdeal.usado = true;
-              rota.veiculoAlocado = veiculoIdeal;
-            }
-          });
-        } else {
-          const ordenadosCapacidade = [...motoristasGerais].sort(
-            (a, b) => Number(a.capacidade) - Number(b.capacidade)
-          );
-
-          rotasConsolidadas.forEach(rota => {
-            if (rota.veiculoAlocado) return;
-
-            let veiculoIdeal = ordenadosCapacidade.find(
-              v => !v.usado && Number(v.capacidade) >= rota.totalCaixas
-            );
-
-            if (!veiculoIdeal) {
-              veiculoIdeal = ordenadosCapacidade.find(
-                v => !v.usado && capacidadeComTolerancia(v.capacidade) >= rota.totalCaixas
-              );
-            }
-
-            if (veiculoIdeal) {
-              veiculoIdeal.usado = true;
-              rota.veiculoAlocado = veiculoIdeal;
-            }
-          });
-        }
+          if (veiculoIdeal) {
+            veiculoIdeal.usado = true;
+            rota.veiculoAlocado = veiculoIdeal;
+          }
+        });
 
         const baseName = originalFileName.replace(/\.[^/.]+$/, "");
         nomeArquivoGerado = `${baseName}_ROTEIRIZADO_${unidadeAtual.replace(/\s+/g, "_")}.xlsx`;
@@ -3062,9 +3049,12 @@
           const capMax = capacidadeComTolerancia(capBase);
           const usouTolerancia = r.totalCaixas > capBase && r.totalCaixas <= capMax;
           const excedeuTolerancia = r.totalCaixas > capMax;
+          const foraCidade = ehMotoristaExclusivoCidade(r.veiculoAlocado) && !dtCompativelComCidadesMotorista(r, r.veiculoAlocado);
 
           let statusBadge = `<span class="tag-ok">ROTEIRIZADO</span>`;
-          if (excedeuTolerancia) {
+          if (foraCidade) {
+            statusBadge = `<span class="tag-pend">FORA DA CIDADE</span>`;
+          } else if (excedeuTolerancia) {
             statusBadge = `<span class="tag-pend">ACIMA +5%</span>`;
           } else if (usouTolerancia) {
             const pctExtra = (((r.totalCaixas - capBase) / capBase) * 100).toFixed(1);
