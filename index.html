@@ -349,20 +349,32 @@
       flex-shrink: 0;
     }
 
-    .city-lock-badge {
-      display: inline-block;
-      background: rgba(56, 189, 248, 0.14);
-      color: #7DD3FC;
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      padding: 2px 9px;
+    .city-pill-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--white-soft);
+      border: 1px solid var(--border-light);
+      padding: 2px 7px;
       border-radius: 999px;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 700;
       letter-spacing: 0.2px;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .city-lock-badge {
+      display: inline-block;
+      background: rgba(255, 107, 0, 0.12);
+      color: var(--orange-bright);
+      border: 1px solid var(--border-orange);
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      line-height: 1.35;
     }
 
     .obs-badge {
@@ -370,14 +382,11 @@
       background: rgba(255, 193, 7, 0.12);
       color: #FFE082;
       border: 1px solid rgba(255, 193, 7, 0.35);
-      padding: 2px 8px;
+      padding: 3px 8px;
       border-radius: 6px;
       font-size: 0.7rem;
       font-weight: 600;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      line-height: 1.35;
     }
 
     .fila-geral-badge {
@@ -693,7 +702,7 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: 8px;
-      max-height: 290px;
+      max-height: 280px;
       overflow-y: auto;
       overflow-x: hidden;
       padding-right: 4px;
@@ -715,7 +724,7 @@
     }
 
     .driver-toggle {
-      min-height: 62px;
+      height: 62px;
       width: 100%;
       min-width: 0;
       overflow: hidden;
@@ -723,7 +732,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 12px;
+      padding: 0 12px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       background: var(--bg-elevated);
@@ -735,11 +744,6 @@
     .driver-toggle.is-top10 {
       border-color: var(--border-orange);
       background: rgba(255, 107, 0, 0.06);
-    }
-
-    .driver-toggle.is-city-locked {
-      border-color: rgba(56, 189, 248, 0.45);
-      background: rgba(56, 189, 248, 0.05);
     }
 
     .driver-toggle:hover {
@@ -777,26 +781,10 @@
       text-overflow: ellipsis;
     }
 
-    .driver-city-row {
-      display: flex;
-      align-items: center;
-      min-width: 0;
-      max-width: 100%;
-    }
-
     .driver-toggle-text span.sub-info {
       font-size: 0.72rem;
       color: var(--text-muted);
       font-weight: 500;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .driver-toggle-text span.obs-line {
-      font-size: 0.7rem;
-      color: #FFE082;
-      font-weight: 600;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1351,13 +1339,6 @@
       max-width: 100%;
     }
 
-    .vehicle-meta-tags .city-lock-badge {
-      white-space: normal;
-      border-radius: 8px;
-      line-height: 1.35;
-      padding: 3px 9px;
-    }
-
     .vehicle-item-btns {
       display: flex;
       align-items: center;
@@ -1569,7 +1550,7 @@
           </div>
 
           <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 12px;">
-            Motoristas com <b style="color: #7DD3FC;">Cidades Exclusivas</b> rodam <b style="color: #FFFFFF;">somente nas cidades marcadas</b> (mesmo se forem #1–#10). Toque nos motoristas que <b style="color: #FFFFFF;">não vão rodar hoje</b>:
+            Motoristas com <b style="color: var(--orange-bright);">Cidades Exclusivas</b> rodam <b style="color: #FFFFFF;">somente nas cidades marcadas</b> (mesmo se forem #1–#10). Toque nos motoristas que <b style="color: #FFFFFF;">não vão rodar hoje</b>:
           </p>
 
           <div class="mini-filter-wrap">
@@ -1595,7 +1576,7 @@
             <strong id="upload-title-text" style="font-size: 1.02rem; color: #FFFFFF;">Toque ou arraste o arquivo Excel (.xlsx / .xls)</strong>
             <span id="loaded-file-badge" class="loaded-file-pill hidden"></span>
             <span style="font-size: 0.84rem; color: var(--text-muted); max-width: 650px;">
-              Aloca primeiro <b style="color: #7DD3FC;">Motoristas Exclusivos por Cidade</b>, depois <b style="color: #FFFFFF;">#1 a #10 Gerais</b> e <b style="color: #FFFFFF;">Fila Geral</b> com tolerância de <b style="color: #FFFFFF;">+5%</b>
+              Aloca primeiro <b style="color: var(--orange-bright);">Motoristas Exclusivos por Cidade</b>, depois <b style="color: #FFFFFF;">#1 a #10 Gerais</b> e <b style="color: #FFFFFF;">Fila Geral</b> com tolerância de <b style="color: #FFFFFF;">+5%</b>
             </span>
             <input type="file" id="excel-input" accept=".xlsx,.xls,.csv" onchange="processarArquivoExcel(event)" />
           </label>
@@ -1752,10 +1733,7 @@
   </div>
 
   <script>
-    // URL DO GOOGLE APPS SCRIPT ATUALIZADA
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxuvijz7lYyy8__KKraqVdqddkC9p0rxThqAYm7bV85XzEmCHjFtZ5lJpwLhuRxzWMJbQ/exec";
-
-    // TOLERÂNCIA DE CAPACIDADE (+5%)
     const TOLERANCIA_CAPACIDADE = 1.05;
 
     let unidadeAtual = "";
@@ -2289,31 +2267,31 @@
         const idStr = String(v.id);
         const isOff = indisponiveisIds.has(idStr);
         const isTop = ehTop10(v);
-        const isCityLocked = ehMotoristaExclusivoCidade(v);
+        const cidadesLista = extrairListaCidades(v.cidadesExclusivas);
         const capMax = capacidadeComTolerancia(v.capacidade);
 
         const badgeRank = isTop
           ? `<span class="rank-badge mono">${obterEtiquetaRanking(v)}</span>`
           : "";
 
-        const cityRow = isCityLocked
-          ? `<div class="driver-city-row"><span class="city-lock-badge" title="Atende somente: ${escaparHtml(v.cidadesExclusivas)}">📍 ${escaparHtml(v.cidadesExclusivas)}</span></div>`
+        const seloCompactoCidade = cidadesLista.length > 0
+          ? `<span class="city-pill-mini" title="Somente: ${escaparHtml(v.cidadesExclusivas)}">📍 ${cidadesLista.length === 1 ? escaparHtml(cidadesLista[0]) : `${cidadesLista.length} cidades`}</span>`
           : "";
 
-        const obsLinha = v.observacoes
-          ? `<span class="obs-line" title="${escaparHtml(v.observacoes)}">⚠️ ${escaparHtml(v.observacoes)}</span>`
-          : "";
+        const tooltipCard = [
+          v.cidadesExclusivas ? `Cidades exclusivas: ${v.cidadesExclusivas}` : "",
+          v.observacoes ? `Obs: ${v.observacoes}` : ""
+        ].filter(Boolean).join(" | ");
 
         return `
-          <div class="driver-toggle ${isTop ? "is-top10" : ""} ${isCityLocked ? "is-city-locked" : ""} ${isOff ? "unavailable" : ""}" onclick="alternarIndisponibilidade('${idStr}')">
+          <div class="driver-toggle ${isTop ? "is-top10" : ""} ${isOff ? "unavailable" : ""}" title="${escaparHtml(tooltipCard)}" onclick="alternarIndisponibilidade('${idStr}')">
             <div class="driver-toggle-text">
               <div class="driver-name-line">
                 ${badgeRank}
                 <b>${escaparHtml(v.motorista)}</b>
+                ${seloCompactoCidade}
               </div>
-              ${cityRow}
               <span class="sub-info mono">${escaparHtml(v.placa)} • ${escaparHtml(v.tipo)} (${v.capacidade} cx | máx ${capMax})</span>
-              ${obsLinha}
             </div>
             <span class="status-pill ${isOff ? "off" : "ok"}">${isOff ? "INDISPONÍVEL" : "DISPONÍVEL"}</span>
           </div>
@@ -2421,7 +2399,6 @@
         observacoes
       };
 
-      // 1. Grava no mapa local de extras (por ID e por Placa)
       const mapaAtual = carregarMapaExtrasLocal(unidadeAtual);
       if (ranking !== null) {
         Object.keys(mapaAtual).forEach(k => {
@@ -2435,7 +2412,6 @@
       mapaAtual[`placa:${placa}`] = dadosExtras;
       localStorage.setItem(obterChaveCacheExtras(unidadeAtual), JSON.stringify(mapaAtual));
 
-      // 2. Atualiza imediatamente a lista em memória e o localStorage da frota
       const idxExistente = frotaUnidade.findIndex(
         v => (idExistente && String(v.id) === String(idExistente)) || normalizarPlaca(v.placa) === placa
       );
@@ -2606,9 +2582,6 @@
 
     // =========================================================================
     // MOTOR DE ROTEIRIZAÇÃO AUTOMÁTICA
-    // 1) Motoristas com Cidades Exclusivas (somente nas cidades marcadas)
-    // 2) Motoristas #1 a #10 SEM cidade exclusiva (Fila Geral Prioritária)
-    // 3) Demais Motoristas SEM cidade exclusiva (Fila Geral)
     // =========================================================================
     function processarArquivoExcel(event) {
       const file = event.target.files[0];
@@ -3100,11 +3073,11 @@
             : "";
 
           const cityLockTag = ehMotoristaExclusivoCidade(r.veiculoAlocado)
-            ? `<div style="margin-top:5px;"><span class="city-lock-badge" style="white-space:normal; border-radius:8px;">📍 Exclusivo: ${escaparHtml(r.veiculoAlocado.cidadesExclusivas)}</span></div>`
+            ? `<div style="margin-top:5px;"><span class="city-lock-badge">📍 Exclusivo: ${escaparHtml(r.veiculoAlocado.cidadesExclusivas)}</span></div>`
             : "";
 
           const obsTag = r.veiculoAlocado.observacoes
-            ? `<div style="margin-top:5px;"><span class="obs-badge" style="white-space:normal;">⚠️ ${escaparHtml(r.veiculoAlocado.observacoes)}</span></div>`
+            ? `<div style="margin-top:5px;"><span class="obs-badge">⚠️ ${escaparHtml(r.veiculoAlocado.observacoes)}</span></div>`
             : "";
 
           return `
