@@ -349,6 +349,26 @@
       flex-shrink: 0;
     }
 
+    .rank-badge.top3-fixed {
+      background: linear-gradient(135deg, #FF8533, #FF6B00);
+      box-shadow: 0 0 10px rgba(255, 107, 0, 0.35);
+    }
+
+    .rotation-pill-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(56, 189, 248, 0.12);
+      color: #7DD3FC;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      flex-shrink: 0;
+    }
+
     .city-pill-mini {
       display: inline-flex;
       align-items: center;
@@ -446,6 +466,26 @@
     .btn-rank-step:disabled {
       opacity: 0.25;
       cursor: not-allowed;
+    }
+
+    /* BARRA DE REVEZAMENTO */
+    .rotation-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(56, 189, 248, 0.06);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 0.78rem;
+      color: var(--white-soft);
+    }
+
+    .rotation-status-bar strong {
+      color: #7DD3FC;
     }
 
     /* UNIDADES */
@@ -741,7 +781,7 @@
       user-select: none;
     }
 
-    .driver-toggle.is-top10 {
+    .driver-toggle.is-top7 {
       border-color: var(--border-orange);
       background: rgba(255, 107, 0, 0.06);
     }
@@ -1184,6 +1224,17 @@
       background: var(--orange-bright);
     }
 
+    .btn-rotation-save {
+      background: rgba(56, 189, 248, 0.12);
+      color: #7DD3FC;
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-rotation-save:hover {
+      background: rgba(56, 189, 248, 0.22);
+      color: #FFFFFF;
+    }
+
     .btn-delete {
       background: rgba(255, 59, 92, 0.12);
       color: #FF8A9B;
@@ -1277,7 +1328,7 @@
       }
     }
 
-    .vehicle-item.is-top10 {
+    .vehicle-item.is-top7 {
       border-color: var(--border-orange);
       background: rgba(255, 107, 0, 0.05);
     }
@@ -1450,7 +1501,7 @@
       <img src="logo.png" alt="Roteirizador Rodalog" class="main-logo" />
       <div class="title-group">
         <h1 class="system-title">Roteirizador <span class="accent">Rodalog</span></h1>
-        <p class="system-subtitle">Alocação inteligente de frota por DT, Cidades Exclusivas, Ranking #1 a #10 e capacidade</p>
+        <p class="system-subtitle">Alocação inteligente por Cidades Exclusivas, Ranking #1 a #7 (maior porte) e Revezamento</p>
       </div>
 
       <div id="active-unit-bar" class="unit-badge-bar hidden">
@@ -1523,10 +1574,10 @@
             <span>Roteirização Automática por DT</span>
           </div>
           <div class="header-pills-group">
-            <label id="pill-toggle-top10" class="ranking-toggle-pill" title="Priorizar motoristas #1 a #10 na escala">
-              <input type="checkbox" id="toggle-top10-ativo" checked onchange="alternarRegraTop10()" />
+            <label id="pill-toggle-top7" class="ranking-toggle-pill" title="Priorizar motoristas #1 a #7 na escala">
+              <input type="checkbox" id="toggle-top7-ativo" checked onchange="alternarRegraTop7()" />
               <i data-lucide="trophy" size="14"></i>
-              <span>Prioridade #1 a #10 ativa</span>
+              <span>Prioridade #1 a #7 ativa</span>
             </label>
             <span class="tolerance-pill">
               <i data-lucide="shield-check" size="15"></i>
@@ -1549,8 +1600,17 @@
             </div>
           </div>
 
+          <div id="rotation-status-bar" class="rotation-status-bar">
+            <span id="rotation-status-text">
+              🔄 <strong>Revezamento ativo:</strong> Top 3 (#1–#3) sempre fixos; #4–#7 e Fila Geral alternam quem ficou fora do último roteiro.
+            </span>
+            <button id="btn-limpar-revezamento" class="btn-reset-drivers hidden" onclick="limparHistoricoRevezamento()">
+              <i data-lucide="trash-2" size="12"></i> Zerar histórico
+            </button>
+          </div>
+
           <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 12px;">
-            Motoristas com <b style="color: var(--orange-bright);">Cidades Exclusivas</b> têm prioridade máxima nas cidades marcadas e não rodam fora delas. Toque nos motoristas que <b style="color: #FFFFFF;">não vão rodar hoje</b>:
+            Motoristas com <b style="color: var(--orange-bright);">Cidades Exclusivas</b> entram primeiro nas cidades marcadas (antes dos ranqueados). Toque nos motoristas que <b style="color: #FFFFFF;">não vão rodar hoje</b>:
           </p>
 
           <div class="mini-filter-wrap">
@@ -1575,8 +1635,8 @@
             </div>
             <strong id="upload-title-text" style="font-size: 1.02rem; color: #FFFFFF;">Toque ou arraste o arquivo Excel (.xlsx / .xls)</strong>
             <span id="loaded-file-badge" class="loaded-file-pill hidden"></span>
-            <span style="font-size: 0.84rem; color: var(--text-muted); max-width: 650px;">
-              Aloca primeiro <b style="color: var(--orange-bright);">Motoristas Exclusivos por Cidade</b>, depois ajusta o <b style="color: #FFFFFF;">porte ideal do veículo</b> priorizando <b style="color: #FFFFFF;">#1 a #10</b> e <b style="color: #FFFFFF;">Fila Geral</b> (+5% tolerância)
+            <span style="font-size: 0.84rem; color: var(--text-muted); max-width: 680px;">
+              Aloca 1º <b style="color: var(--orange-bright);">Cidades Exclusivas</b>, 2º <b style="color: #FFFFFF;">Top 3 fixos (#1–#3)</b>, 3º <b style="color: #FFFFFF;">#4–#7 e Fila Geral em revezamento</b> — sempre puxando o veículo com <b style="color: #FFFFFF;">mais caixas possíveis</b> (nunca menor).
             </span>
             <input type="file" id="excel-input" accept=".xlsx,.xls,.csv" onchange="processarArquivoExcel(event)" />
           </label>
@@ -1614,6 +1674,10 @@
             <button class="btn-action btn-save" onclick="baixarExcelAtualizado()">
               <i data-lucide="download" size="19"></i>
               <span>Baixar Excel Roteirizado</span>
+            </button>
+            <button class="btn-action btn-rotation-save" onclick="confirmarEscalaNoRevezamento(true)">
+              <i data-lucide="refresh-cw" size="18"></i>
+              <span>Salvar Escala no Revezamento</span>
             </button>
             <button class="btn-action btn-cancel" onclick="limparRoteirizacao()">
               <i data-lucide="rotate-ccw" size="19"></i>
@@ -1662,26 +1726,23 @@
           </div>
 
           <div class="form-group full-span">
-            <label for="veiculo-ranking">Posição no Ranking (#1 a #10 — Prioridade na Roteirização)</label>
+            <label for="veiculo-ranking">Posição no Ranking (#1 a #7 — Top 3 Fixos + #4 a #7 Revezamento)</label>
             <select id="veiculo-ranking">
               <option value="">FILA GERAL (SEM RANKING)</option>
-              <option value="1">#1 — PRIORIDADE MÁXIMA</option>
-              <option value="2">#2</option>
-              <option value="3">#3</option>
-              <option value="4">#4</option>
-              <option value="5">#5</option>
-              <option value="6">#6</option>
-              <option value="7">#7</option>
-              <option value="8">#8</option>
-              <option value="9">#9</option>
-              <option value="10">#10</option>
+              <option value="1">#1 — PRIORIDADE MÁXIMA (TOP 3 FIXO)</option>
+              <option value="2">#2 — TOP 3 FIXO</option>
+              <option value="3">#3 — TOP 3 FIXO</option>
+              <option value="4">#4 — RANKING (ENTRA NO REVEZAMENTO)</option>
+              <option value="5">#5 — RANKING (ENTRA NO REVEZAMENTO)</option>
+              <option value="6">#6 — RANKING (ENTRA NO REVEZAMENTO)</option>
+              <option value="7">#7 — RANKING (ENTRA NO REVEZAMENTO)</option>
             </select>
           </div>
 
           <div class="form-group full-span">
             <label for="veiculo-cidades">Cidades Exclusivas (Trava de Região — Opcional)</label>
             <input type="text" id="veiculo-cidades" placeholder="EX: CANOAS, ESTEIO, SAPUCAIA DO SUL (Deixe em branco para atender qualquer cidade)" style="text-transform: uppercase;" />
-            <span class="form-hint">Se preenchido, este motorista terá prioridade nas DTs dessas cidades e não rodará em outras cidades. Separe múltiplas cidades por vírgula.</span>
+            <span class="form-hint">Se preenchido, este motorista terá prioridade absoluta nas DTs dessas cidades (antes dos ranqueados) e não rodará em outras cidades. Separe múltiplas cidades por vírgula.</span>
           </div>
 
           <div class="form-group full-span">
@@ -1710,7 +1771,7 @@
         <div class="panel-header">
           <div class="panel-title">
             <span class="panel-title-icon"><i data-lucide="search" size="18"></i></span>
-            <span>Frota Cadastrada &amp; Ranking #1 a #10</span>
+            <span>Frota Cadastrada &amp; Ranking #1 a #7</span>
           </div>
           <span id="fleet-summary-pill" class="availability-summary mono">Total: 0 • 0 Ranqueados • 0 Cidade Fixa</span>
         </div>
@@ -1735,10 +1796,8 @@
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxuvijz7lYyy8__KKraqVdqddkC9p0rxThqAYm7bV85XzEmCHjFtZ5lJpwLhuRxzWMJbQ/exec";
     const TOLERANCIA_CAPACIDADE = 1.05;
-
-    // Aproveitamento mínimo desejado para não colocar caminhão gigante em carga muito pequena
-    // (Ex: Truck de 800 cx só entra se a carga tiver pelo menos 440 cx; abaixo disso busca Van/VUC/3/4)
-    const OCUPACAO_MINIMA_PORTE = 0.55;
+    const MAX_RANKING = 7;
+    const TOP_FIXO_LIMITE = 3;
 
     let unidadeAtual = "";
     let frotaUnidade = [];
@@ -1874,17 +1933,22 @@
     }
 
     // =========================================================================
-    // HELPERS DO RANKING (#1 a #10) E CACHE LOCAL BLINDADO
+    // HELPERS DO RANKING (#1 a #7) E CACHE LOCAL BLINDADO
     // =========================================================================
     function normalizarRanking(valor) {
       if (valor === null || valor === undefined || valor === "") return null;
       const num = parseInt(String(valor).replace("#", "").trim(), 10);
-      if (Number.isInteger(num) && num >= 1 && num <= 10) return num;
+      if (Number.isInteger(num) && num >= 1 && num <= MAX_RANKING) return num;
       return null;
     }
 
-    function ehTop10(veiculo) {
+    function ehTop7(veiculo) {
       return normalizarRanking(veiculo && veiculo.ranking) !== null;
+    }
+
+    function ehTop3Fixo(veiculo) {
+      const r = normalizarRanking(veiculo && veiculo.ranking);
+      return r !== null && r >= 1 && r <= TOP_FIXO_LIMITE;
     }
 
     function obterEtiquetaRanking(veiculo) {
@@ -1906,7 +1970,11 @@
           const parsedLegado = JSON.parse(legado);
           const convertido = {};
           Object.keys(parsedLegado).forEach(k => {
-            convertido[k] = { ranking: parsedLegado[k], cidadesExclusivas: "", observacoes: "" };
+            convertido[k] = {
+              ranking: normalizarRanking(parsedLegado[k]),
+              cidadesExclusivas: "",
+              observacoes: ""
+            };
           });
           return convertido;
         }
@@ -1976,43 +2044,43 @@
       });
     }
 
-    function ordenarFrotaComTop10(lista, priorizarTop10 = true) {
+    function ordenarFrotaComTop7(lista, priorizarTop7 = true) {
       const copia = [...(lista || [])];
-      if (!priorizarTop10) {
+      if (!priorizarTop7) {
         return copia.sort((a, b) => String(a.motorista || "").localeCompare(String(b.motorista || "")));
       }
 
-      const top10 = copia
-        .filter(ehTop10)
+      const top7 = copia
+        .filter(ehTop7)
         .sort((a, b) => normalizarRanking(a.ranking) - normalizarRanking(b.ranking));
 
       const filaGeral = copia
-        .filter(v => !ehTop10(v))
+        .filter(v => !ehTop7(v))
         .sort((a, b) => String(a.motorista || "").localeCompare(String(b.motorista || "")));
 
-      return [...top10, ...filaGeral];
+      return [...top7, ...filaGeral];
     }
 
-    function priorizarTop10Ativo() {
-      const el = document.getElementById("toggle-top10-ativo");
+    function priorizarTop7Ativo() {
+      const el = document.getElementById("toggle-top7-ativo");
       return el ? el.checked : true;
     }
 
-    function alternarRegraTop10() {
-      const ativo = priorizarTop10Ativo();
-      const pill = document.getElementById("pill-toggle-top10");
+    function alternarRegraTop7() {
+      const ativo = priorizarTop7Ativo();
+      const pill = document.getElementById("pill-toggle-top7");
       if (pill) {
         pill.classList.toggle("inactive", !ativo);
       }
       renderizarSeletorIndisponibilidade();
-      mostrarToast(ativo ? "Prioridade #1 a #10 ativada!" : "Prioridade #1 a #10 desativada.");
+      mostrarToast(ativo ? "Prioridade #1 a #7 ativada!" : "Prioridade #1 a #7 desativada.");
 
       if (ultimoArquivoExcel) {
         executarRoteirizacaoNoBuffer(ultimoArquivoExcel.buffer, ultimoArquivoExcel.fileName, false);
       }
     }
 
-    async function moverPosicaoTop10(id, direcao) {
+    async function moverPosicaoTop7(id, direcao) {
       const idx = frotaUnidade.findIndex(v => String(v.id) === String(id));
       if (idx === -1) return;
 
@@ -2021,7 +2089,7 @@
       if (rankAtual === null) return;
 
       const novoRank = rankAtual + direcao;
-      if (novoRank < 1 || novoRank > 10) return;
+      if (novoRank < 1 || novoRank > MAX_RANKING) return;
 
       const outro = frotaUnidade.find(v => String(v.id) !== String(id) && normalizarRanking(v.ranking) === novoRank);
       if (outro) {
@@ -2055,6 +2123,117 @@
           });
         }
       } catch (e) {}
+    }
+
+    // =========================================================================
+    // CONTROLE INTERNO DE REVEZAMENTO (ÚLTIMO ROTEIRO POR UNIDADE)
+    // =========================================================================
+    function obterChaveHistoricoRevezamento(unidade) {
+      return `rodalog_revezamento_ultimo_${unidade}`;
+    }
+
+    function carregarHistoricoRevezamento(unidade) {
+      try {
+        const raw = localStorage.getItem(obterChaveHistoricoRevezamento(unidade));
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.escaladosIds)) return null;
+        return parsed;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function foiEscaladoNoUltimoRoteiro(veiculo, historico) {
+      if (!historico || !veiculo) return false;
+      const idStr = String(veiculo.id || "");
+      const placaNorm = normalizarPlaca(veiculo.placa);
+      const idsSet = new Set((historico.escaladosIds || []).map(String));
+      const placasSet = new Set((historico.escaladosPlacas || []).map(normalizarPlaca));
+
+      if (idStr && idsSet.has(idStr)) return true;
+      if (placaNorm && placasSet.has(placaNorm)) return true;
+      return false;
+    }
+
+    function atualizarBarraStatusRevezamento() {
+      const txtEl = document.getElementById("rotation-status-text");
+      const btnLimpar = document.getElementById("btn-limpar-revezamento");
+      if (!txtEl) return;
+
+      const hist = carregarHistoricoRevezamento(unidadeAtual);
+      if (!hist || !hist.escaladosIds || hist.escaladosIds.length === 0) {
+        txtEl.innerHTML = `🔄 <strong>Revezamento ativo:</strong> Nenhum roteiro anterior salvo nesta unidade ainda. Top 3 (#1–#3) sempre fixos.`;
+        if (btnLimpar) btnLimpar.classList.add("hidden");
+        return;
+      }
+
+      const nomesPreview = (hist.escaladosNomes || []).slice(0, 5).join(", ");
+      const extraCount = (hist.escaladosNomes || []).length > 5 ? ` +${hist.escaladosNomes.length - 5}` : "";
+      txtEl.innerHTML = `🔄 <strong>Último roteiro salvo (${escaparHtml(hist.dataHora || "-")}):</strong> ${hist.escaladosIds.length} escalado(s)${nomesPreview ? ` (${escaparHtml(nomesPreview)}${extraCount})` : ""}. Priorizando quem ficou de fora (mantendo Top 3 fixos).`;
+      if (btnLimpar) btnLimpar.classList.remove("hidden");
+    }
+
+    async function confirmarEscalaNoRevezamento(exibirToastConfirmacao = true) {
+      if (!estadoRoteirizacaoAtual || !unidadeAtual) return;
+
+      const rotasAlocadas = (estadoRoteirizacaoAtual.rotas || []).filter(r => r.veiculoAlocado);
+      if (rotasAlocadas.length === 0) {
+        if (exibirToastConfirmacao) {
+          mostrarToast("Nenhuma rota alocada para salvar no revezamento.");
+        }
+        return;
+      }
+
+      const agora = new Date();
+      const dataFmt = agora.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) +
+        " " +
+        agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+
+      const registro = {
+        dataHora: dataFmt,
+        totalRotas: estadoRoteirizacaoAtual.rotas.length,
+        escaladosIds: rotasAlocadas.map(r => String(r.veiculoAlocado.id)),
+        escaladosPlacas: rotasAlocadas.map(r => normalizarPlaca(r.veiculoAlocado.placa)),
+        escaladosNomes: rotasAlocadas.map(r => String(r.veiculoAlocado.motorista || "").trim())
+      };
+
+      try {
+        localStorage.setItem(obterChaveHistoricoRevezamento(unidadeAtual), JSON.stringify(registro));
+      } catch (e) {}
+
+      atualizarBarraStatusRevezamento();
+      renderizarSeletorIndisponibilidade();
+
+      if (exibirToastConfirmacao) {
+        mostrarToast(`Escala salva! Próximo roteiro fará revezamento com quem ficou fora (mantendo Top 3).`);
+      }
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "salvar_historico_revezamento",
+            unidade: unidadeAtual,
+            historico: registro
+          })
+        });
+      } catch (e) {}
+    }
+
+    function limparHistoricoRevezamento() {
+      if (!unidadeAtual) return;
+      try {
+        localStorage.removeItem(obterChaveHistoricoRevezamento(unidadeAtual));
+      } catch (e) {}
+
+      atualizarBarraStatusRevezamento();
+      renderizarSeletorIndisponibilidade();
+      mostrarToast("Histórico de revezamento zerado para esta unidade.");
+
+      if (ultimoArquivoExcel) {
+        executarRoteirizacaoNoBuffer(ultimoArquivoExcel.buffer, ultimoArquivoExcel.fileName, false);
+      }
     }
 
     function extrairValorCelulaExcelJs(cellValue) {
@@ -2195,6 +2374,7 @@
         document.getElementById("nav-buscar").classList.add("active");
         filtrarVeiculos();
       } else if (aba === "roteirizar") {
+        atualizarBarraStatusRevezamento();
         renderizarSeletorIndisponibilidade();
       }
       lucide.createIcons();
@@ -2212,6 +2392,7 @@
           const idsValidos = new Set(frotaUnidade.map(v => String(v.id)));
           indisponiveisIds = new Set([...indisponiveisIds].filter(id => idsValidos.has(id)));
           localStorage.setItem(`rodalog_${unidadeAtual}`, JSON.stringify(frotaUnidade));
+          atualizarBarraStatusRevezamento();
           filtrarVeiculos();
           renderizarSeletorIndisponibilidade();
           mostrarToast(`Frota de ${unidadeAtual} sincronizada (${frotaUnidade.length} veículos).`);
@@ -2221,6 +2402,7 @@
       } catch (e) {
         const local = localStorage.getItem(`rodalog_${unidadeAtual}`);
         frotaUnidade = aplicarRankingsSalvos(unidadeAtual, local ? JSON.parse(local) : []);
+        atualizarBarraStatusRevezamento();
         filtrarVeiculos();
         renderizarSeletorIndisponibilidade();
         mostrarToast("Sem conexão com Drive; usando cache local.");
@@ -2233,6 +2415,8 @@
       const counter = document.getElementById("availability-counter");
       const btnRestaurar = document.getElementById("btn-restaurar-motoristas");
       const termoFiltro = normalizarTexto(document.getElementById("filtro-indisponibilidade")?.value || "");
+
+      atualizarBarraStatusRevezamento();
 
       const totalIndisp = indisponiveisIds.size;
       const totalDisp = Math.max(0, frotaUnidade.length - totalIndisp);
@@ -2252,7 +2436,8 @@
         return;
       }
 
-      const frotaOrdenada = ordenarFrotaComTop10(frotaUnidade, priorizarTop10Ativo());
+      const historicoRev = carregarHistoricoRevezamento(unidadeAtual);
+      const frotaOrdenada = ordenarFrotaComTop7(frotaUnidade, priorizarTop7Ativo());
 
       const listaFiltrada = termoFiltro
         ? frotaOrdenada.filter(v =>
@@ -2273,30 +2458,39 @@
       container.innerHTML = listaFiltrada.map(v => {
         const idStr = String(v.id);
         const isOff = indisponiveisIds.has(idStr);
-        const isTop = ehTop10(v);
+        const isTop = ehTop7(v);
+        const isTop3 = ehTop3Fixo(v);
         const cidadesLista = extrairListaCidades(v.cidadesExclusivas);
         const capMax = capacidadeComTolerancia(v.capacidade);
+        const rodouNoUltimo = historicoRev ? foiEscaladoNoUltimoRoteiro(v, historicoRev) : false;
 
         const badgeRank = isTop
-          ? `<span class="rank-badge mono">${obterEtiquetaRanking(v)}</span>`
+          ? `<span class="rank-badge ${isTop3 ? "top3-fixed" : ""} mono" title="${isTop3 ? "Top 3 Fixo" : "Top 7 (Revezamento)"}">${obterEtiquetaRanking(v)}</span>`
           : "";
 
         const seloCompactoCidade = cidadesLista.length > 0
           ? `<span class="city-pill-mini" title="Somente: ${escaparHtml(v.cidadesExclusivas)}">📍 ${cidadesLista.length === 1 ? escaparHtml(cidadesLista[0]) : `${cidadesLista.length} cidades`}</span>`
           : "";
 
+        const seloRevezamento = (historicoRev && !isTop3 && !ehMotoristaExclusivoCidade(v) && !rodouNoUltimo)
+          ? `<span class="rotation-pill-mini" title="Ficou fora do último roteiro — prioridade no revezamento">🔄 Vez</span>`
+          : "";
+
         const tooltipCard = [
+          isTop3 ? "Top 3 Fixo (sempre mantido)" : "",
           v.cidadesExclusivas ? `Cidades exclusivas: ${v.cidadesExclusivas}` : "",
+          historicoRev ? (rodouNoUltimo ? "Escalado no último roteiro" : "Não escalado no último roteiro (prioridade no revezamento)") : "",
           v.observacoes ? `Obs: ${v.observacoes}` : ""
         ].filter(Boolean).join(" | ");
 
         return `
-          <div class="driver-toggle ${isTop ? "is-top10" : ""} ${isOff ? "unavailable" : ""}" title="${escaparHtml(tooltipCard)}" onclick="alternarIndisponibilidade('${idStr}')">
+          <div class="driver-toggle ${isTop ? "is-top7" : ""} ${isOff ? "unavailable" : ""}" title="${escaparHtml(tooltipCard)}" onclick="alternarIndisponibilidade('${idStr}')">
             <div class="driver-toggle-text">
               <div class="driver-name-line">
                 ${badgeRank}
                 <b>${escaparHtml(v.motorista)}</b>
                 ${seloCompactoCidade}
+                ${seloRevezamento}
               </div>
               <span class="sub-info mono">${escaparHtml(v.placa)} • ${escaparHtml(v.tipo)} (${v.capacidade} cx | máx ${capMax})</span>
             </div>
@@ -2354,7 +2548,7 @@
       document.getElementById("veiculo-placa").value = v.placa;
       document.getElementById("veiculo-tipo").value = normalizarTipoVeiculo(v.tipo);
       document.getElementById("veiculo-capacidade").value = v.capacidade;
-      document.getElementById("veiculo-ranking").value = ehTop10(v) ? String(normalizarRanking(v.ranking)) : "";
+      document.getElementById("veiculo-ranking").value = ehTop7(v) ? String(normalizarRanking(v.ranking)) : "";
       document.getElementById("veiculo-cidades").value = formatarCidadesExibicao(v.cidadesExclusivas);
       document.getElementById("veiculo-observacoes").value = v.observacoes || "";
 
@@ -2498,7 +2692,7 @@
       const summaryPill = document.getElementById("fleet-summary-pill");
       if (!summaryPill) return;
       const total = frotaUnidade.length;
-      const ranqueados = frotaUnidade.filter(ehTop10).length;
+      const ranqueados = frotaUnidade.filter(ehTop7).length;
       const exclusivos = frotaUnidade.filter(ehMotoristaExclusivoCidade).length;
       summaryPill.textContent = `Total: ${total} • ${ranqueados} Ranqueado(s) • ${exclusivos} Cidade Fixa`;
     }
@@ -2507,7 +2701,7 @@
       atualizarResumoFrota();
       const campo = document.getElementById("campo-busca");
       const termo = normalizarTexto(campo ? campo.value : "");
-      const ordenada = ordenarFrotaComTop10(frotaUnidade, true);
+      const ordenada = ordenarFrotaComTop7(frotaUnidade, true);
       const filtrados = termo
         ? ordenada.filter(v =>
             normalizarTexto(v.motorista).includes(termo) ||
@@ -2531,13 +2725,14 @@
       }
 
       container.innerHTML = lista.map(v => {
-        const isTop = ehTop10(v);
+        const isTop = ehTop7(v);
+        const isTop3 = ehTop3Fixo(v);
         const rankNum = normalizarRanking(v.ranking);
         const tipoLimpo = normalizarTipoVeiculo(v.tipo);
         const isCityLocked = ehMotoristaExclusivoCidade(v);
 
         const badgeHtml = isTop
-          ? `<span class="rank-badge mono">${obterEtiquetaRanking(v)}</span>`
+          ? `<span class="rank-badge ${isTop3 ? "top3-fixed" : ""} mono">${obterEtiquetaRanking(v)}${isTop3 ? " FIXO" : ""}</span>`
           : `<span class="fila-geral-badge">Fila Geral</span>`;
 
         const tagsExtras = [];
@@ -2552,17 +2747,17 @@
           ? `<div class="vehicle-meta-tags">${tagsExtras.join("")}</div>`
           : "";
 
-        const setasTop10 = isTop
+        const setasTop7 = isTop
           ? `
             <div class="rank-move-btns">
-              <button class="btn-rank-step" title="Subir posição" ${rankNum <= 1 ? "disabled" : ""} onclick="moverPosicaoTop10('${v.id}', -1)">▲</button>
-              <button class="btn-rank-step" title="Descer posição" ${rankNum >= 10 ? "disabled" : ""} onclick="moverPosicaoTop10('${v.id}', 1)">▼</button>
+              <button class="btn-rank-step" title="Subir posição" ${rankNum <= 1 ? "disabled" : ""} onclick="moverPosicaoTop7('${v.id}', -1)">▲</button>
+              <button class="btn-rank-step" title="Descer posição" ${rankNum >= MAX_RANKING ? "disabled" : ""} onclick="moverPosicaoTop7('${v.id}', 1)">▼</button>
             </div>
           `
           : `<div class="rank-move-btns rank-spacer" aria-hidden="true"></div>`;
 
         return `
-          <div class="vehicle-item ${isTop ? "is-top10" : ""}">
+          <div class="vehicle-item ${isTop ? "is-top7" : ""}">
             <div class="vehicle-info">
               <div class="vehicle-title-row">
                 ${badgeHtml}
@@ -2573,7 +2768,7 @@
               ${metaTagsHtml}
             </div>
             <div class="vehicle-item-btns">
-              ${setasTop10}
+              ${setasTop7}
               <button class="btn-mini btn-mini-edit" onclick="editarVeiculo('${v.id}')">
                 <i data-lucide="edit-3" size="14"></i> Editar
               </button>
@@ -2589,11 +2784,14 @@
 
     // =========================================================================
     // MOTOR DE ROTEIRIZAÇÃO INTELIGENTE:
-    // 1) Prioridade Absoluta: Motoristas com Cidades Exclusivas nas DTs daquelas cidades
-    //    (escolhendo o menor veículo exclusivo compatível com a carga).
-    // 2) Best-Fit (melhor porte) dentro do Ranking #1 a #10:
-    //    Não queima caminhão gigante em carga pequena (mín. 55% de ocupação).
-    // 3) Best-Fit (melhor porte) na Fila Geral.
+    // 1) Prioridade Absoluta: Motoristas com Cidades Exclusivas nas respectivas cidades
+    //    (antes mesmo dos ranqueados).
+    // 2) Top 3 Fixos (#1, #2, #3): Sempre mantidos como prioridade máxima geral,
+    //    puxando sempre para o veículo com MAIS caixas possíveis (nunca menor).
+    // 3) Revezamento no Ranking #4 a #7: Prioriza quem NÃO foi escalado no último
+    //    roteiro salvo, puxando sempre para o veículo com MAIS caixas possíveis.
+    // 4) Fila Geral com Revezamento: Prioriza quem NÃO foi escalado no último
+    //    roteiro salvo, puxando sempre para o veículo com MAIS caixas possíveis.
     // =========================================================================
     function processarArquivoExcel(event) {
       const file = event.target.files[0];
@@ -2648,48 +2846,39 @@
         .filter(c => c && !/^\d+$/.test(c) && !/^TOTAL\b/.test(c));
     }
 
-    function escolherMelhorVeiculoPorPorte(candidatos, totalCaixas, exigirOcupacaoMinima = false, ordenarPorRankingPrimeiro = false) {
-      const elegiveisBase = candidatos.filter(v => !v.usado && Number(v.capacidade) >= totalCaixas);
+    // Escolhe o veículo com MAIS caixas possíveis dentro do grupo elegível,
+    // garantindo que NUNCA seja menor que o volume da DT (nem considerando +5%).
+    function escolherVeiculoMaiorCapacidade(candidatos, totalCaixas, usarRankingDesempate = true) {
+      const elegiveisBase = candidatos.filter(
+        v => !v.usado && Number(v.capacidade) >= totalCaixas
+      );
+
       const elegiveisTol = candidatos.filter(
         v => !v.usado &&
              Number(v.capacidade) < totalCaixas &&
              capacidadeComTolerancia(v.capacidade) >= totalCaixas
       );
 
-      const filtrarOcupacao = lista => {
-        if (!exigirOcupacaoMinima) return lista;
-        return lista.filter(v => {
-          const cap = Number(v.capacidade) || 1;
-          return (totalCaixas / cap) >= OCUPACAO_MINIMA_PORTE;
-        });
-      };
-
-      const ordenarCandidatos = lista => {
+      const ordenarMaiorCapacidade = lista => {
         return [...lista].sort((a, b) => {
-          const capA = Number(a.capacidade);
-          const capB = Number(b.capacidade);
-          if (ordenarPorRankingPrimeiro) {
+          const capA = Number(a.capacidade) || 0;
+          const capB = Number(b.capacidade) || 0;
+          if (capA !== capB) return capB - capA; // Sempre puxa pro carro com MAIS caixas possíveis
+          if (usarRankingDesempate) {
             const rankA = normalizarRanking(a.ranking) ?? 999;
             const rankB = normalizarRanking(b.ranking) ?? 999;
-            // Se ambos atendem bem ao porte (diferença <= 120 cx), respeita a ordem #1 -> #10;
-            // se um é muito maior que o outro, prefere o menor porte adequado.
-            if (Math.abs(capA - capB) <= 120 && rankA !== rankB) {
-              return rankA - rankB;
-            }
+            if (rankA !== rankB) return rankA - rankB;
           }
-          if (capA !== capB) return capA - capB;
-          const rankA = normalizarRanking(a.ranking) ?? 999;
-          const rankB = normalizarRanking(b.ranking) ?? 999;
-          return rankA - rankB;
+          return String(a.motorista || "").localeCompare(String(b.motorista || ""));
         });
       };
 
-      // 1. Tenta veículos dentro da capacidade normal (sem tolerância) com bom aproveitamento
-      const baseFiltrados = ordenarCandidatos(filtrarOcupacao(elegiveisBase));
-      if (baseFiltrados.length > 0) return baseFiltrados[0];
+      // 1. Primeiro entre veículos que comportam 100% da carga sem precisar estourar capacidade base
+      const baseOrdenados = ordenarMaiorCapacidade(elegiveisBase);
+      if (baseOrdenados.length > 0) return baseOrdenados[0];
 
-      // 2. Tenta veículos usando até +5% de tolerância (sempre bem aproveitados, > 95% de ocupação)
-      const tolOrdenados = ordenarCandidatos(elegiveisTol);
+      // 2. Fallback: veículos que comportam dentro da tolerância de +5% (nunca menor que totalCaixas)
+      const tolOrdenados = ordenarMaiorCapacidade(elegiveisTol);
       if (tolOrdenados.length > 0) return tolOrdenados[0];
 
       return null;
@@ -2822,17 +3011,24 @@
             cidades: [...grupo.cidadesSet],
             totalCaixas: Math.round(totalCarga * 100) / 100,
             linhasDT: grupo.linhasDT,
-            veiculoAlocado: null
+            veiculoAlocado: null,
+            motivoAlocacao: ""
           });
         });
 
+        // Ordena as DTs da maior carga para a menor para garantir encaixe sem desperdício
         rotasConsolidadas.sort((a, b) => b.totalCaixas - a.totalCaixas);
 
+        const historicoRev = carregarHistoricoRevezamento(unidadeAtual);
         const veiculosDisponiveis = frotaUnidade
           .filter(v => !indisponiveisIds.has(String(v.id)))
-          .map(v => ({ ...v, usado: false }));
+          .map(v => ({
+            ...v,
+            usado: false,
+            rodouNoUltimo: historicoRev ? foiEscaladoNoUltimoRoteiro(v, historicoRev) : false
+          }));
 
-        const usarTop10 = priorizarTop10Ativo();
+        const usarTop7 = priorizarTop7Ativo();
 
         // Separa motoristas exclusivos de cidade vs motoristas gerais
         const motoristasExclusivos = veiculosDisponiveis.filter(v => ehMotoristaExclusivoCidade(v));
@@ -2844,7 +3040,7 @@
 
         // ---------------------------------------------------------------------
         // ETAPA 1: PRIORIDADE MÁXIMA — MOTORISTAS COM CIDADES EXCLUSIVAS
-        // Para cada DT que contenha cidade exclusiva, aloca o menor veículo exclusivo compatível.
+        // Entram nas DTs das suas respectivas cidades ANTES dos ranqueados.
         // ---------------------------------------------------------------------
         rotasConsolidadas.forEach(rota => {
           if (rota.veiculoAlocado || rota.cidades.length === 0) return;
@@ -2855,61 +3051,81 @@
 
           if (compativeisCidade.length === 0) return;
 
-          const escolhido = escolherMelhorVeiculoPorPorte(
+          const escolhido = escolherVeiculoMaiorCapacidade(
             compativeisCidade,
             rota.totalCaixas,
-            false,
-            usarTop10
+            usarTop7
           );
 
           if (escolhido) {
             escolhido.usado = true;
             rota.veiculoAlocado = escolhido;
+            rota.motivoAlocacao = "cidade_exclusiva";
           }
         });
 
         // ---------------------------------------------------------------------
-        // ETAPA 2: MOTORISTAS GERAIS (COM BEST-FIT DE CAPACIDADE + RANKING #1-#10)
-        // Evita colocar caminhão grande (#1 Truck) em rota com poucas caixas.
+        // ETAPA 2, 3 e 4: RANQUEADOS (#1-#7) E FILA GERAL
+        // - Top 3 (#1, #2, #3) sempre fixos primeiro.
+        // - #4 a #7 em revezamento (prioriza quem não rodou no último roteiro).
+        // - Fila Geral em revezamento (prioriza quem não rodou no último roteiro).
+        // - Sempre puxando para o veículo com MAIS caixas possíveis (nunca menor).
         // ---------------------------------------------------------------------
-        const top10Gerais = usarTop10
-          ? motoristasGerais.filter(v => ehTop10(v))
+        const top3Fixos = usarTop7
+          ? motoristasGerais.filter(v => ehTop3Fixo(v))
           : [];
 
-        const demaisGerais = motoristasGerais.filter(v => !usarTop10 || !ehTop10(v));
+        const top4a7 = usarTop7
+          ? motoristasGerais.filter(v => ehTop7(v) && !ehTop3Fixo(v))
+          : [];
+
+        const top4a7RevezamentoLivre = top4a7.filter(v => !v.rodouNoUltimo);
+        const top4a7JaEscalados = top4a7.filter(v => v.rodouNoUltimo);
+
+        const filaGeral = motoristasGerais.filter(v => !usarTop7 || !ehTop7(v));
+        const filaGeralRevezamentoLivre = filaGeral.filter(v => !v.rodouNoUltimo);
+        const filaGeralJaEscalados = filaGeral.filter(v => v.rodouNoUltimo);
 
         rotasConsolidadas.forEach(rota => {
           if (rota.veiculoAlocado) return;
 
-          // Passo 2A: Busca no #1-#10 um veículo cujo porte combine com a carga (>= 55% ocupado)
-          let veiculoIdeal = escolherMelhorVeiculoPorPorte(
-            top10Gerais,
-            rota.totalCaixas,
-            true,
-            true
-          );
+          let escolhido = null;
+          let motivo = "";
 
-          // Passo 2B: Busca na Fila Geral um veículo do porte ideal (>= 55% ocupado)
-          if (!veiculoIdeal) {
-            veiculoIdeal = escolherMelhorVeiculoPorPorte(
-              demaisGerais,
-              rota.totalCaixas,
-              true,
-              false
-            );
+          // 2A: Top 3 Fixos (#1 a #3) — sempre mantidos, maior capacidade compatível
+          if (!escolhido && top3Fixos.length > 0) {
+            escolhido = escolherVeiculoMaiorCapacidade(top3Fixos, rota.totalCaixas, true);
+            if (escolhido) motivo = "top3_fixo";
           }
 
-          // Passo 2C (Fallback): Se só sobraram veículos maiores, pega o menor possível
-          // (ainda dando preferência ao #1-#10 antes da fila geral)
-          if (!veiculoIdeal) {
-            veiculoIdeal =
-              escolherMelhorVeiculoPorPorte(top10Gerais, rota.totalCaixas, false, true) ||
-              escolherMelhorVeiculoPorPorte(demaisGerais, rota.totalCaixas, false, false);
+          // 3A: #4 a #7 que NÃO rodaram no último roteiro (revezamento)
+          if (!escolhido && top4a7RevezamentoLivre.length > 0) {
+            escolhido = escolherVeiculoMaiorCapacidade(top4a7RevezamentoLivre, rota.totalCaixas, true);
+            if (escolhido) motivo = "revezamento_top7";
           }
 
-          if (veiculoIdeal) {
-            veiculoIdeal.usado = true;
-            rota.veiculoAlocado = veiculoIdeal;
+          // 3B: #4 a #7 que já rodaram no último roteiro (caso haja rotas suficientes)
+          if (!escolhido && top4a7JaEscalados.length > 0) {
+            escolhido = escolherVeiculoMaiorCapacidade(top4a7JaEscalados, rota.totalCaixas, true);
+            if (escolhido) motivo = "top7";
+          }
+
+          // 4A: Fila Geral que NÃO rodou no último roteiro (revezamento)
+          if (!escolhido && filaGeralRevezamentoLivre.length > 0) {
+            escolhido = escolherVeiculoMaiorCapacidade(filaGeralRevezamentoLivre, rota.totalCaixas, false);
+            if (escolhido) motivo = "revezamento_geral";
+          }
+
+          // 4B: Fila Geral que já rodou no último roteiro
+          if (!escolhido && filaGeralJaEscalados.length > 0) {
+            escolhido = escolherVeiculoMaiorCapacidade(filaGeralJaEscalados, rota.totalCaixas, false);
+            if (escolhido) motivo = "fila_geral";
+          }
+
+          if (escolhido) {
+            escolhido.usado = true;
+            rota.veiculoAlocado = escolhido;
+            rota.motivoAlocacao = motivo;
           }
         });
 
@@ -2953,6 +3169,7 @@
 
       if (!novoVeiculoId) {
         rotaAlvo.veiculoAlocado = null;
+        rotaAlvo.motivoAlocacao = "";
       } else {
         const veiculoEscolhido = frotaUnidade.find(v => String(v.id) === String(novoVeiculoId));
         if (!veiculoEscolhido) return;
@@ -2961,11 +3178,13 @@
         estadoRoteirizacaoAtual.rotas.forEach(r => {
           if (r.dt !== dtAlvo && r.veiculoAlocado && String(r.veiculoAlocado.id) === String(novoVeiculoId)) {
             r.veiculoAlocado = null;
+            r.motivoAlocacao = "";
             rotaAnteriorDesalocada = r.dt;
           }
         });
 
         rotaAlvo.veiculoAlocado = veiculoEscolhido;
+        rotaAlvo.motivoAlocacao = "manual";
 
         const foraCidadeExclusiva = ehMotoristaExclusivoCidade(veiculoEscolhido) && !dtCompativelComCidadesMotorista(rotaAlvo, veiculoEscolhido);
 
@@ -3057,8 +3276,8 @@
       const alocadas = totalRotas - naoAtendidas.length;
       const totalCaixasGeral = Math.round(rotas.reduce((acc, r) => acc + r.totalCaixas, 0) * 100) / 100;
 
-      const totalTop10Disp = frotaUnidade.filter(v => ehTop10(v) && !indisponiveisIds.has(String(v.id))).length;
-      const top10Escalados = rotas.filter(r => r.veiculoAlocado && ehTop10(r.veiculoAlocado)).length;
+      const totalTop7Disp = frotaUnidade.filter(v => ehTop7(v) && !indisponiveisIds.has(String(v.id))).length;
+      const top7Escalados = rotas.filter(r => r.veiculoAlocado && ehTop7(r.veiculoAlocado)).length;
 
       const veiculoParaDT = new Map();
       rotas.forEach(r => {
@@ -3067,7 +3286,7 @@
         }
       });
 
-      const veiculosElegiveis = ordenarFrotaComTop10(
+      const veiculosElegiveis = ordenarFrotaComTop7(
         frotaUnidade.filter(v => !indisponiveisIds.has(String(v.id))),
         true
       );
@@ -3082,8 +3301,8 @@
           <span class="kpi-value mono" style="color: #69F0AE;">${alocadas}</span>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label">#1–#10 Escalados</span>
-          <span class="kpi-value mono" style="color: var(--orange-bright);">${top10Escalados}/${totalTop10Disp}</span>
+          <span class="kpi-label">#1–#7 Escalados</span>
+          <span class="kpi-value mono" style="color: var(--orange-bright);">${top7Escalados}/${totalTop7Disp}</span>
         </div>
         <div class="kpi-card">
           <span class="kpi-label">Sem Veículo</span>
@@ -3099,13 +3318,13 @@
         const listaDTs = naoAtendidas.map(r => `DT ${r.dt} (${r.totalCaixas} cx)`).join(", ");
         alertBox.className = "alert-box alert-warning";
         alertBox.innerHTML = `
-          ⚠️ <b>ATENÇÃO ANTES DE BAIXAR:</b> ${naoAtendidas.length} rota(s) estão com <b>PLACA e ENTREGADOR em branco</b> (motoristas com cidade exclusiva não entram nas demais cidades). Você pode ajustar manualmente abaixo se desejar:<br/>
+          ⚠️ <b>ATENÇÃO ANTES DE BAIXAR:</b> ${naoAtendidas.length} rota(s) estão com <b>PLACA e ENTREGADOR em branco</b> (nenhum veículo disponível com capacidade suficiente ou trava de cidade exclusiva). Você pode ajustar manualmente abaixo:<br/>
           <span class="mono" style="font-size: 0.84rem; text-decoration: underline;">${listaDTs}</span>
         `;
       } else {
         alertBox.className = "alert-box alert-success";
         alertBox.innerHTML = `
-          ✅ <b>ROTEIRIZAÇÃO CONCLUÍDA:</b> Todas as <b>${rotas.length} rotas (DTs)</b> da unidade <b>${unidadeAtual}</b> estão alocadas respeitando as travas de cidades exclusivas, porte ideal do veículo e ranking #1–#10.
+          ✅ <b>ROTEIRIZAÇÃO CONCLUÍDA:</b> Todas as <b>${rotas.length} rotas (DTs)</b> da unidade <b>${unidadeAtual}</b> foram alocadas respeitando cidades exclusivas primeiro, Top 3 fixos, maior capacidade compatível e revezamento interno.
         `;
       }
 
@@ -3119,7 +3338,7 @@
           const idV = String(v.id);
           const dtEmUso = veiculoParaDT.get(idV);
           const capMax = capacidadeComTolerancia(v.capacidade);
-          const prefixoRank = ehTop10(v) ? `[${obterEtiquetaRanking(v)}] ` : "";
+          const prefixoRank = ehTop7(v) ? `[${obterEtiquetaRanking(v)}] ` : "";
           const sufixoCidade = ehMotoristaExclusivoCidade(v) ? ` [📍 ${v.cidadesExclusivas}]` : "";
           const emOutraDT = dtEmUso && dtEmUso !== r.dt ? ` [em uso DT ${dtEmUso}]` : "";
           const acimaTol = r.totalCaixas > capMax ? " ⚠️" : "";
@@ -3150,8 +3369,13 @@
             statusBadge = `<span class="tag-tol">+${pctExtra}% TOLERÂNCIA</span>`;
           }
 
-          const rankTag = ehTop10(r.veiculoAlocado)
-            ? `<span class="rank-badge mono" style="margin-right: 6px;">${obterEtiquetaRanking(r.veiculoAlocado)}</span>`
+          const isTop3 = ehTop3Fixo(r.veiculoAlocado);
+          const rankTag = ehTop7(r.veiculoAlocado)
+            ? `<span class="rank-badge ${isTop3 ? "top3-fixed" : ""} mono" style="margin-right: 6px;">${obterEtiquetaRanking(r.veiculoAlocado)}</span>`
+            : "";
+
+          const revTag = (r.motivoAlocacao === "revezamento_top7" || r.motivoAlocacao === "revezamento_geral")
+            ? `<span class="rotation-pill-mini" style="margin-left: 6px;">🔄 Revezamento</span>`
             : "";
 
           const cityLockTag = ehMotoristaExclusivoCidade(r.veiculoAlocado)
@@ -3169,7 +3393,7 @@
               <td class="mono"><b>${r.totalCaixas} cx</b></td>
               <td><span class="plate-badge mono">${normalizarPlaca(r.veiculoAlocado.placa)}</span></td>
               <td style="white-space: normal;">
-                <div>${rankTag}${selectHtml}</div>
+                <div>${rankTag}${selectHtml}${revTag}</div>
                 ${cityLockTag}
                 ${obsTag}
               </td>
@@ -3207,10 +3431,13 @@
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
 
+      // Salva automaticamente esta escala como o último roteiro para o revezamento
+      confirmarEscalaNoRevezamento(false);
+
       if (houveAjusteManual) {
         enviarBackupDrive(arquivoExportacaoPronto, nomeArquivoGerado);
       }
-      mostrarToast("Download do Excel iniciado!");
+      mostrarToast("Excel baixado e escala salva no histórico de revezamento!");
     }
 
     function uint8ToBase64(u8Arr) {
