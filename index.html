@@ -2221,7 +2221,7 @@
       } catch (e) {}
     }
 
-    function limparHistoricoRevezamento() {
+    async function limparHistoricoRevezamento() {
       if (!unidadeAtual) return;
       try {
         localStorage.removeItem(obterChaveHistoricoRevezamento(unidadeAtual));
@@ -2234,6 +2234,23 @@
       if (ultimoArquivoExcel) {
         executarRoteirizacaoNoBuffer(ultimoArquivoExcel.buffer, ultimoArquivoExcel.fileName, false);
       }
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "salvar_historico_revezamento",
+            unidade: unidadeAtual,
+            historico: {
+              dataHora: "",
+              totalRotas: 0,
+              escaladosIds: [],
+              escaladosPlacas: [],
+              escaladosNomes: []
+            }
+          })
+        });
+      } catch (e) {}
     }
 
     function extrairValorCelulaExcelJs(cellValue) {
@@ -2392,6 +2409,11 @@
           const idsValidos = new Set(frotaUnidade.map(v => String(v.id)));
           indisponiveisIds = new Set([...indisponiveisIds].filter(id => idsValidos.has(id)));
           localStorage.setItem(`rodalog_${unidadeAtual}`, JSON.stringify(frotaUnidade));
+
+          if (json.historicoRevezamento) {
+            localStorage.setItem(obterChaveHistoricoRevezamento(unidadeAtual), JSON.stringify(json.historicoRevezamento));
+          }
+
           atualizarBarraStatusRevezamento();
           filtrarVeiculos();
           renderizarSeletorIndisponibilidade();
